@@ -1,0 +1,30 @@
+Neelesh: what files should be git ignored?
+LLM:
+------------------------------
+# Dependencies
+node_modules/
+
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+------------------------------
+
