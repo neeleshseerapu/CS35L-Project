@@ -13,6 +13,44 @@ const supabaseAdmin = createClient(
     { auth: { persistSession: false } }
 );
 
+// SIGNUP: create the user's profile in supabase and send them a confirmation email
+app.post('/api/auth/signup', async (req, res) => {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+        return res.status(400).json({ error: 'Please fill out all fields.' });
+    }
+
+    const supabase = createClient(
+        process.env.SUPABASE_URL,
+        process.env.SUPABASE_PUBLISHABLE_KEY,
+        { auth: { persistSession: false } } // adhering to confidentiality
+    );
+
+    const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+            data: { name },
+            emailRedirectTo: 'http://localhost:5173/verify',
+        },
+    });
+
+    if (error) {
+        return res.status(400).json({ error: error.message });
+    }
+
+    // an added user does not throw an error but rather a fake user, so we check their login options
+    const alreadyRegistered = data.user.identities.length === 0;
+
+    if (alreadyRegistered) {
+        return res.status(409).json({ error: 'That email is already registered.' });
+    }
+
+    res.status(200).json({ message: 'Confirmation email sent.' });
+
+});
+
 // LOGIN: check email + password with Supabase
 app.post('/api/auth/login', async (req, res) => {
     const { email, password } = req.body;
