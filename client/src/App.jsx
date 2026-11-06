@@ -1,7 +1,21 @@
-import Events from './Events'
 
-function App() {
-  return <Events />
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Login from './Login.jsx';
+import SignUp from './SignUp.jsx';
+import VerifyEmail from './VerifyEmail.jsx';
+import Events from './Events.jsx';
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/verify" element={<VerifyEmail />} />
+        <Route path="/profile" element={<h1>Profile (Yiska's page goes here)</h1>} />
+        <Route path="/events" element={<Events />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-
-export default App
