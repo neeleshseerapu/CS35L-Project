@@ -69,40 +69,29 @@ app.post('/api/auth/signup', async (req, res) => {
 
 // LOGIN: check email + password with Supabase
 app.post('/api/auth/login', async (req, res) => {
-    const { email, password } = req.body;
+    const { password } = req.body;
+    const login = req.body.login?.trim().toLowerCase();
 
-    if (!email || !password) {
-        return res.status(400).json({ error: 'Please enter your email and password.' });
+    if (!login || !password) {
+        return res.status(400).json({ error: 'Please enter your username or email and password.' });
     }
 
-    // New client per request so one user's login never mixes with another's
-    const supabase = createClient(
-        process.env.SUPABASE_URL,
-        process.env.SUPABASE_PUBLISHABLE_KEY,
-        { auth: { persistSession: false } }
-    );
+    const column = login.includes('@') ? 'email' : 'username';
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data: user } = await supabaseAdmin
+        .from('users')
+        .select('username, password_hash')
+        .eq(column, login)
+        .maybeSingle();
 
-    if (error) {
-        return res.status(401).json({ error: 'Incorrect email or password.' });
+    const passwordMatches = user && await bcrypt.compare(password, user.password_hash);
+
+    if (!passwordMatches) {
+        return res.status(401).json({ error: 'Incorrect username/email or password.' });
     }
 
-    res.status(200).json({ token: data.session.access_token, email: data.user.email });
-});
-
-// LOGOUT: sign out of current session
-app.post('/api/auth/logout', async (req, res) => {
-    const { email } = req.body;
-    const access_token = req.headers.access_token;
-
-    const { error } = await supabaseAdmin.auth.admin.signOut(access_token, 'local');
-
-    if (error) {
-        return res.status(500).json({ error: 'Unable to sign out.' });
-    }
-
-    res.status(200).json({ message: `Signed out of ${email}` });
+    const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    res.status(200).json({ token, username: user.username });
 });
 
 app.listen(3001, () => console.log('Server running on http://localhost:3001'));
