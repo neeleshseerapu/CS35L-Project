@@ -9,8 +9,8 @@ export default function App() {
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/profile" element={<h1>Profile Placeholder</h1>} />
-        <Route path="/events" element={<h1>Events Placeholder</h1>} />
+        <Route path="/profile" element={<EditProfilePage />} />
+        <Route path="/events" element={<Events />} />
       </Routes>
     </BrowserRouter>
   );
