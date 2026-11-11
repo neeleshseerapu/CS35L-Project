@@ -2,6 +2,11 @@ import "dotenv/config"; // loads keys from server/.env into process.env
 import express from "express";
 import cors from "cors";
 import { createClient } from "@supabase/supabase-js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import currentUser from "./currentUser.js";
+import playersRouter from "./players.js";
+import eventsRouter from "./events.js";
 import profileRouter from "./profile.js";
 
 const app = express();
@@ -16,90 +21,103 @@ const supabaseAdmin = createClient(
 
 // SIGNUP: create the user's profile in supabase and send them a confirmation email
 app.post("/api/auth/signup", async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, password } = req.body;
+  let { username, email } = req.body;
 
-  if (!name || !email || !password) {
+  username = username?.trim().toLowerCase();
+  email = email?.trim().toLowerCase();
+
+  if (!name || !username || !email || !password) {
     return res.status(400).json({ error: "Please fill out all fields." });
   }
 
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_PUBLISHABLE_KEY,
-    { auth: { persistSession: false } }, // adhering to confidentiality
-  );
+  // Regex!
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    return res.status(400).json({
+      error: "Username must be 3-20 letters, numbers, or underscores.",
+    });
+  }
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { name },
-      emailRedirectTo: "http://localhost:5173/verify",
-    },
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return res.status(400).json({ error: "Please enter a valid email." });
+  }
+
+  if (password.length < 8) {
+    return res
+      .status(400)
+      .json({ error: "Password must be at least 8 characters." });
+  }
+
+  const password_hash = await bcrypt.hash(password, 10);
+
+  const { error: userError } = await supabaseAdmin
+    .from("users")
+    .insert({ username, email, password_hash });
+
+  if (userError) {
+    if (userError.code === "23505") {
+      // duplicates
+      return res
+        .status(409)
+        .json({ error: "That username or email is already taken." });
+    }
+    return res.status(500).json({ error: "Could not create account." });
+  }
+
+  const { error: profileError } = await supabaseAdmin
+    .from("profiles")
+    .insert({ username, name });
+
+  if (profileError) {
+    await supabaseAdmin.from("users").delete().eq("username", username); // ensuring that an error will not create a user without a profile
+    return res.status(500).json({ error: "Could not create profile." });
+  }
+
+  const token = jwt.sign({ username }, process.env.JWT_SECRET, {
+    expiresIn: "1d",
   });
+  res.status(200).json({ token, username });
 
-  if (error) {
-    return res.status(400).json({ error: error.message });
-  }
-
-  // an added user does not throw an error but rather a fake user, so we check their login options
-  const alreadyRegistered = data.user.identities.length === 0;
-
-  if (alreadyRegistered) {
-    return res.status(409).json({ error: "That email is already registered." });
-  }
-
-  res.status(200).json({ message: "Confirmation email sent." });
+  //res.status(200).json({ message: "Confirmation email sent." });
 });
 
 // LOGIN: check email + password with Supabase
 app.post("/api/auth/login", async (req, res) => {
-  const { email, password } = req.body;
+  const { password } = req.body;
+  const login = req.body.login?.trim().toLowerCase();
 
-  if (!email || !password) {
+  if (!login || !password) {
     return res
       .status(400)
-      .json({ error: "Please enter your email and password." });
+      .json({ error: "Please enter your username or email and password." });
   }
 
-  // New client per request so one user's login never mixes with another's
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_PUBLISHABLE_KEY,
-    { auth: { persistSession: false } },
-  );
+  const column = login.includes("@") ? "email" : "username";
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
+  const { data: user } = await supabaseAdmin
+    .from("users")
+    .select("username, password_hash")
+    .eq(column, login)
+    .maybeSingle();
+
+  const passwordMatches =
+    user && (await bcrypt.compare(password, user.password_hash));
+
+  if (!passwordMatches) {
+    return res
+      .status(401)
+      .json({ error: "Incorrect username/email or password." });
+  }
+
+  const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET, {
+    expiresIn: "1d",
   });
-
-  if (error) {
-    return res.status(401).json({ error: "Incorrect email or password." });
-  }
-
-  res
-    .status(200)
-    .json({ token: data.session.access_token, email: data.user.email });
+  res.status(200).json({ token, username: user.username });
 });
 
-// LOGOUT: sign out of current session
-app.post("/api/auth/logout", async (req, res) => {
-  const { email } = req.body;
-  const access_token = req.headers.access_token;
+app.use("/api/players", currentUser, playersRouter);
+app.use("/api/events", currentUser, eventsRouter);
 
-  const { error } = await supabaseAdmin.auth.admin.signOut(
-    access_token,
-    "local",
-  );
-
-  if (error) {
-    return res.status(500).json({ error: "Unable to sign out." });
-  }
-
-  res.status(200).json({ message: `Signed out of ${email}` });
-});
-
-// profile router
 app.use("/api/profile", currentUser, profileRouter);
 
 app.listen(3001, () => console.log("Server running on http://localhost:3001"));

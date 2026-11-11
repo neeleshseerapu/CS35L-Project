@@ -59,11 +59,3 @@
   border-radius: 6px;
   cursor: pointer;
 }
-
-.event-card {
-  border: 1px solid #555;
-  padding: 20px;
-  margin-top: 15px;
-  border-radius: 10px;
-  background-color: #242424;
-}

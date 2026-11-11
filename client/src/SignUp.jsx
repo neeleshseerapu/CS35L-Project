@@ -1,12 +1,15 @@
+import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
 const API = 'http://localhost:3001';
 
+
 export default function SignUp() {
+    const navigate = useNavigate();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-    const [step, setStep] = useState('form');
+    const [username, setUsername] = useState('');
 
     async function handleSignUp(e) {
         e.preventDefault();
@@ -16,7 +19,7 @@ export default function SignUp() {
             const res = await fetch(`${API}/api/auth/signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, email, password }),
+                body: JSON.stringify({ name, username, email, password }),
             });
 
             const data = await res.json();
@@ -25,31 +28,25 @@ export default function SignUp() {
                 setError(data.error);
                 return;
             }
-
-            setStep('sent');
+            
+            localStorage.setItem('token', data.token);
+            navigate('/profile');
         }
         catch {
             setError('Could not reach the server.');
         }
     }
 
-    if (step === 'sent') {
-        return (
-            <div>
-                <h1>Check your email</h1>
-                <p>We sent a confirmation link to {email}. Click it to finish creating your account.</p>
-            </div>
-        );
-    }
-
     return (
         <form onSubmit={handleSignUp}>
             <h1>Create an account</h1>
             <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+            <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
             <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <button type="submit">Create an account</button>
             {error && <p style={{ color: 'red' }}>{error}</p>}
+            <p>Have an account already? <Link to="/login">Login</Link></p>
         </form>
     );
 }
