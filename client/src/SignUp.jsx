@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
 const API = 'http://localhost:3001';
 
@@ -46,6 +46,7 @@ export default function SignUp() {
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <button type="submit">Create an account</button>
             {error && <p style={{ color: 'red' }}>{error}</p>}
+            <p>Have an account already? <Link to="/login">Login</Link></p>
         </form>
     );
 }
