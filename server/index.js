@@ -1,92 +1,106 @@
-import 'dotenv/config';                       // loads keys from server/.env into process.env
-import express from 'express';
-import cors from 'cors';
-import { createClient } from '@supabase/supabase-js';
+import "dotenv/config"; // loads keys from server/.env into process.env
+import express from "express";
+import cors from "cors";
+import { createClient } from "@supabase/supabase-js";
 
 const app = express();
-app.use(cors());                              // lets the React app (localhost:5173) call this server
-app.use(express.json());                      // lets us read JSON from req.body
+app.use(cors()); // lets the React app (localhost:5173) call this server
+app.use(express.json()); // lets us read JSON from req.body
 
 const supabaseAdmin = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_SECRET_KEY,
-    { auth: { persistSession: false } }
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SECRET_KEY,
+  { auth: { persistSession: false } },
 );
 
 // SIGNUP: create the user's profile in supabase and send them a confirmation email
-app.post('/api/auth/signup', async (req, res) => {
-    const { name, email, password } = req.body;
+app.post("/api/auth/signup", async (req, res) => {
+  const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
-        return res.status(400).json({ error: 'Please fill out all fields.' });
-    }
+  if (!name || !email || !password) {
+    return res.status(400).json({ error: "Please fill out all fields." });
+  }
 
-    const supabase = createClient(
-        process.env.SUPABASE_URL,
-        process.env.SUPABASE_PUBLISHABLE_KEY,
-        { auth: { persistSession: false } } // adhering to confidentiality
-    );
+  const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_PUBLISHABLE_KEY,
+    { auth: { persistSession: false } }, // adhering to confidentiality
+  );
 
-    const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-            data: { name },
-            emailRedirectTo: 'http://localhost:5173/verify',
-        },
-    });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { name },
+      emailRedirectTo: "http://localhost:5173/verify",
+    },
+  });
 
-    if (error) {
-        return res.status(400).json({ error: error.message });
-    }
+  if (error) {
+    return res.status(400).json({ error: error.message });
+  }
 
-    // an added user does not throw an error but rather a fake user, so we check their login options
-    const alreadyRegistered = data.user.identities.length === 0;
+  // an added user does not throw an error but rather a fake user, so we check their login options
+  const alreadyRegistered = data.user.identities.length === 0;
 
-    if (alreadyRegistered) {
-        return res.status(409).json({ error: 'That email is already registered.' });
-    }
+  if (alreadyRegistered) {
+    return res.status(409).json({ error: "That email is already registered." });
+  }
 
-    res.status(200).json({ message: 'Confirmation email sent.' });
-
+  res.status(200).json({ message: "Confirmation email sent." });
 });
 
 // LOGIN: check email + password with Supabase
-app.post('/api/auth/login', async (req, res) => {
-    const { email, password } = req.body;
+app.post("/api/auth/login", async (req, res) => {
+  const { email, password } = req.body;
 
-    if (!email || !password) {
-        return res.status(400).json({ error: 'Please enter your email and password.' });
-    }
+  if (!email || !password) {
+    return res
+      .status(400)
+      .json({ error: "Please enter your email and password." });
+  }
 
-    // New client per request so one user's login never mixes with another's
-    const supabase = createClient(
-        process.env.SUPABASE_URL,
-        process.env.SUPABASE_PUBLISHABLE_KEY,
-        { auth: { persistSession: false } }
-    );
+  // New client per request so one user's login never mixes with another's
+  const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_PUBLISHABLE_KEY,
+    { auth: { persistSession: false } },
+  );
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
-    if (error) {
-        return res.status(401).json({ error: 'Incorrect email or password.' });
-    }
+  if (error) {
+    return res.status(401).json({ error: "Incorrect email or password." });
+  }
 
-    res.status(200).json({ token: data.session.access_token, email: data.user.email });
+  res
+    .status(200)
+    .json({ token: data.session.access_token, email: data.user.email });
 });
 
 // LOGOUT: sign out of current session
-app.post('/api/auth/logout', async (req, res) => {
-    const { email } = req.body;
-    const access_token = req.headers.access_token;
+app.post("/api/auth/logout", async (req, res) => {
+  const { email } = req.body;
+  const access_token = req.headers.access_token;
 
-    const { error } = await supabaseAdmin.auth.admin.signOut(access_token, 'local');
+  const { error } = await supabaseAdmin.auth.admin.signOut(
+    access_token,
+    "local",
+  );
 
-    if (error) {
-        return res.status(500).json({ error: 'Unable to sign out.' });
-    }
+  if (error) {
+    return res.status(500).json({ error: "Unable to sign out." });
+  }
 
-    res.status(200).json({ message: `Signed out of ${email}` });
+  res.status(200).json({ message: `Signed out of ${email}` });
 });
 
-app.listen(3001, () => console.log('Server running on http://localhost:3001'));
+// UPDATE PROFILE: saves newly updated profile
+app.post("/api/profiles", async (req, res) => {
+  console.log("TEdsttsts");
+});
+
+app.listen(3001, () => console.log("Server running on http://localhost:3001"));
