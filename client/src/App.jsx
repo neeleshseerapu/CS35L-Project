@@ -1,9 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './Login.jsx';
 import SignUp from './SignUp.jsx';
-import VerifyEmail from './VerifyEmail.jsx';
-import Events from './Events.jsx';
-import EditProfilePage from "./EditProfilePage";
 
 export default function App() {
   return (
@@ -12,9 +9,8 @@ export default function App() {
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/verify" element={<VerifyEmail />} />
-        <Route path="/profile" element={<EditProfilePage />} />
-        <Route path="/events" element={<Events />} />
+        <Route path="/profile" element={<h1>Profile Placeholder</h1>} />
+        <Route path="/events" element={<h1>Events Placeholder</h1>} />
       </Routes>
     </BrowserRouter>
   );
