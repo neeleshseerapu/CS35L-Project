@@ -1,0 +1,91 @@
+import React from "react";
+
+const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
+
+export default function EditProfileForm({
+  draft,
+  setDraft,
+  showDetails,
+  setShowDetails,
+  error,
+  updateSport,
+  addSport,
+  removeSport,
+  onSave,
+  onCancel,
+}) {
+  return (
+    <div>
+      <h1>Edit Profile</h1>
+
+      <h2>Sports</h2>
+      {draft.sports.map((sport) => (
+        <div key={sport.id}>
+          <input
+            placeholder="Sport (e.g. Soccer)"
+            value={sport.sport}
+            onChange={(e) => updateSport(sport.id, "sport", e.target.value)}
+          />
+          <select
+            value={sport.skill}
+            onChange={(e) => updateSport(sport.id, "skill", e.target.value)}
+          >
+            <option value="">Select skill level</option>
+            {SKILL_LEVELS.map((level) => (
+              <option key={level} value={level}>{level}</option>
+            ))}
+          </select>
+          <input
+            placeholder="Positions (optional)"
+            value={sport.positions}
+            onChange={(e) => updateSport(sport.id, "positions", e.target.value)}
+          />
+          <button onClick={() => removeSport(sport.id)}>Remove</button>
+        </div>
+      ))}
+      <button onClick={addSport}>+ Add sport</button>
+
+      <h2>
+        <button onClick={() => setShowDetails(!showDetails)}>
+          {showDetails ? "Hide" : "Show"} extra details
+        </button>
+      </h2>
+
+      {showDetails && (
+        <div>
+          <label>
+            Year{" "}
+            <input
+              value={draft.year}
+              onChange={(e) => setDraft({ ...draft, year: e.target.value })}
+            />
+          </label>
+          <br />
+          <label>
+            Major{" "}
+            <input
+              value={draft.major}
+              onChange={(e) => setDraft({ ...draft, major: e.target.value })}
+            />
+          </label>
+          <br />
+          <label>
+            Bio
+            <br />
+            <textarea
+              rows={3}
+              value={draft.bio}
+              onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
+            />
+          </label>
+        </div>
+      )}
+
+      {error && <p>{error}</p>}
+      <div>
+        <button onClick={onSave}>Save</button>{" "}
+        <button onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}

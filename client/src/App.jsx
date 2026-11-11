@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import UserProfile from "./UserProfile";
+import { useState } from "react";
+import reactLogo from "./assets/react.svg";
+import EditProfilePage from "./EditProfilePage";
 
 export default function App() {
   return (
     <div>
-      <UserProfile />
+      <EditProfilePage />
     </div>
   );
 }
