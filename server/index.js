@@ -2,6 +2,8 @@ import 'dotenv/config';                       // loads keys from server/.env int
 import express from 'express';
 import cors from 'cors';
 import { createClient } from '@supabase/supabase-js';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
 const app = express();
 app.use(cors());                              // lets the React app (localhost:5173) call this server
@@ -15,39 +17,53 @@ const supabaseAdmin = createClient(
 
 // SIGNUP: create the user's profile in supabase and send them a confirmation email
 app.post('/api/auth/signup', async (req, res) => {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
+    let { username, email } = req.body;
 
-    if (!name || !email || !password) {
+    username = username?.trim().toLowerCase();
+    email = email?.trim().toLowerCase();
+
+    if (!name || !username || !email || !password) {
         return res.status(400).json({ error: 'Please fill out all fields.' });
     }
 
-    const supabase = createClient(
-        process.env.SUPABASE_URL,
-        process.env.SUPABASE_PUBLISHABLE_KEY,
-        { auth: { persistSession: false } } // adhering to confidentiality
-    );
-
-    const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-            data: { name },
-            emailRedirectTo: 'http://localhost:5173/verify',
-        },
-    });
-
-    if (error) {
-        return res.status(400).json({ error: error.message });
+    // Regex!
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+        return res.status(400).json({ error: 'Username must be 3-20 letters, numbers, or underscores.' });
     }
 
-    // an added user does not throw an error but rather a fake user, so we check their login options
-    const alreadyRegistered = data.user.identities.length === 0;
-
-    if (alreadyRegistered) {
-        return res.status(409).json({ error: 'That email is already registered.' });
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+        return res.status(400).json({ error: 'Please enter a valid email.' });
     }
 
-    res.status(200).json({ message: 'Confirmation email sent.' });
+    if (password.length < 8) {
+        return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    }
+
+    const password_hash = await bcrypt.hash(password, 10);
+
+    const { error: userError } = await supabaseAdmin
+        .from('users')
+        .insert({ username, email, password_hash });
+
+    if (userError) {
+        if (userError.code === '23505') { // duplicates
+            return res.status(409).json({ error: 'That username or email is already taken.' });
+        }
+        return res.status(500).json({ error: 'Could not create account.' });
+    }
+
+    const { error: profileError } = await supabaseAdmin
+        .from('profiles')
+        .insert({ username, name });
+
+    if (profileError) {
+        await supabaseAdmin.from('users').delete().eq('username', username); // ensuring that an error will not create a user without a profile
+        return res.status(500).json({ error: 'Could not create profile.' });
+    }
+
+    const token = jwt.sign({ username }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    res.status(200).json({ token, username });
 
 });
 
@@ -90,3 +106,6 @@ app.post('/api/auth/logout', async (req, res) => {
 });
 
 app.listen(3001, () => console.log('Server running on http://localhost:3001'));
+
+
+// UPDATE PROFILE
