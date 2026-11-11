@@ -21,11 +21,11 @@ router.get("/", async (req, res) => {
 });
 
 router.put("/", async (req, res) => {
-  const { name, year, major, bio } = req.body;
+  const { name, year, major } = req.body;
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .update({ name, year, major, bio })
+    .update({ name, year, major })
     .eq("username", req.username)
     .select()
     .maybeSingle();
