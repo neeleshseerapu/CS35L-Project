@@ -4,6 +4,9 @@ import cors from 'cors';
 import { createClient } from '@supabase/supabase-js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import currentUser from './currentUser.js';
+import playersRouter from './players.js';
+import eventsRouter from './events.js';
 
 const app = express();
 app.use(cors());                              // lets the React app (localhost:5173) call this server
@@ -93,6 +96,9 @@ app.post('/api/auth/login', async (req, res) => {
     const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET, { expiresIn: '1d' });
     res.status(200).json({ token, username: user.username });
 });
+
+app.use('/api/players', currentUser, playersRouter);
+app.use('/api/events', currentUser, eventsRouter);
 
 app.listen(3001, () => console.log('Server running on http://localhost:3001'));
 

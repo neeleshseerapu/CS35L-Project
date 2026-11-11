@@ -1,17 +1,69 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api, SPORTS, SKILL_LEVELS } from './api.js'
+import EventCard from './EventCard.jsx'
 import './Events.css'
+
+const EMPTY_FORM = {
+  sport: '',
+  skillLevel: '',
+  location: '',
+  dateTime: '',
+  playerLimit: '',
+  description: ''
+}
+
+const NO_FILTERS = { sport: '', skill: '', date: '', location: '' }
+
+function localDateTimeNow() {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+function toQuery(filters) {
+  const params = new URLSearchParams()
+  if (filters.sport) params.set('sport', filters.sport)
+  if (filters.skill) params.set('skill', filters.skill)
+  if (filters.location.trim()) params.set('location', filters.location.trim())
+  if (filters.date) {
+    const from = new Date(`${filters.date}T00:00`)
+    const to = new Date(from)
+    to.setDate(to.getDate() + 1)
+    params.set('from', from.toISOString())
+    params.set('to', to.toISOString())
+  }
+  return params.toString()
+}
 
 function Events() {
   const [showForm, setShowForm] = useState(false)
-  const [events, setEvents] = useState([])
-  const [form, setForm] = useState({
-    sport: '',
-    skillLevel: '',
-    location: '',
-    dateTime: '',
-    playerLimit: ''
-  })
+  const [events, setEvents] = useState(null)
+  const [form, setForm] = useState(EMPTY_FORM)
+  const [formError, setFormError] = useState('')
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [applied, setApplied] = useState(NO_FILTERS)
+  const [error, setError] = useState('')
+  const [busyId, setBusyId] = useState(null)
+  const [actionError, setActionError] = useState('')
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+
+    api(`/api/events?${toQuery(applied)}`)
+      .then(data => {
+        if (cancelled) return
+        setEvents(data)
+        setError('')
+      })
+      .catch(err => {
+        if (cancelled) return
+        setError(err.message)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [applied, version])
 
   function handleChange(e) {
     setForm({
@@ -20,28 +72,60 @@ function Events() {
     })
   }
 
-  function handleSubmit(e) {
-    e.preventDefault()
-
-    const newEvent = {
-      id: crypto.randomUUID(),
-      ...form,
-      playerLimit: Number(form.playerLimit),
-      participants: []
-    }
-
-    setEvents([...events, newEvent])
-
-    setForm({
-      sport: '',
-      skillLevel: '',
-      location: '',
-      dateTime: '',
-      playerLimit: ''
+  function handleFilterChange(e) {
+    setFilters({
+      ...filters,
+      [e.target.name]: e.target.value
     })
-
-    setShowForm(false)
   }
+
+  function handleFilterSubmit(e) {
+    e.preventDefault()
+    setApplied(filters)
+  }
+
+  function handleFilterClear() {
+    setFilters(NO_FILTERS)
+    setApplied(NO_FILTERS)
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setFormError('')
+
+    try {
+      await api('/api/events', {
+        method: 'POST',
+        body: {
+          sport: form.sport,
+          skillLevel: form.skillLevel,
+          location: form.location,
+          startsAt: form.dateTime ? new Date(form.dateTime).toISOString() : '',
+          playerLimit: Number(form.playerLimit),
+          description: form.description
+        }
+      })
+      setForm(EMPTY_FORM)
+      setShowForm(false)
+      setVersion(current => current + 1)
+    } catch (err) {
+      setFormError(err.message)
+    }
+  }
+
+  async function changeMembership(event, method) {
+    setBusyId(event.id)
+    try {
+      await api(`/api/events/${event.id}/join`, { method })
+      setActionError('')
+    } catch (err) {
+      setActionError(err.message)
+    }
+    setVersion(current => current + 1)
+    setBusyId(null)
+  }
+
+  const hasFilters = Object.values(applied).some(Boolean)
 
   return (
     <main className="events-page">
@@ -64,11 +148,7 @@ function Events() {
             required
           >
             <option value="">Select Sport</option>
-            <option>Basketball</option>
-            <option>Soccer</option>
-            <option>Tennis</option>
-            <option>Volleyball</option>
-            <option>Football</option>
+            {SPORTS.map(sport => <option key={sport}>{sport}</option>)}
           </select>
 
           <label>Experience Level</label>
@@ -79,9 +159,7 @@ function Events() {
             required
           >
             <option value="">Select Level</option>
-            <option>Beginner</option>
-            <option>Intermediate</option>
-            <option>Advanced</option>
+            {SKILL_LEVELS.map(level => <option key={level}>{level}</option>)}
           </select>
 
           <label>Location</label>
@@ -99,7 +177,7 @@ function Events() {
             type="datetime-local"
             name="dateTime"
             value={form.dateTime}
-            min={new Date().toISOString().slice(0, 16)}
+            min={localDateTimeNow()}
             onChange={handleChange}
             required
           />
@@ -115,36 +193,73 @@ function Events() {
             required
           />
 
+          <label>Description (optional)</label>
+          <input
+            type="text"
+            name="description"
+            placeholder="e.g. Full-court 5v5"
+            value={form.description}
+            onChange={handleChange}
+          />
+
           <button type="submit">Create Event</button>
+          {formError && <p className="error">{formError}</p>}
         </form>
       )}
 
       <h2>Upcoming Events</h2>
 
-      {events.length === 0 ? (
-        <p>No events yet. Create the first one!</p>
-      ) : (
-        events.map(event => (
-          <div
-            key={event.id}
-            style={{
-              border: '1px solid gray',
-              padding: '15px',
-              marginTop: '15px',
-              borderRadius: '8px'
-            }}
-          >
-            <h3>{event.sport}</h3>
-            <p>Skill Level: {event.skillLevel}</p>
-            <p>Location: {event.location}</p>
-            <p>
-              Time: {new Date(event.dateTime).toLocaleString()}
-            </p>
-            <p>Player Limit: {event.playerLimit}</p>
-            <p>Players Joined: {event.participants.length}</p>
-          </div>
-        ))
+      <form className="filter-bar" onSubmit={handleFilterSubmit}>
+        <label>
+          Sport
+          <select name="sport" value={filters.sport} onChange={handleFilterChange}>
+            <option value="">Any sport</option>
+            {SPORTS.map(sport => <option key={sport}>{sport}</option>)}
+          </select>
+        </label>
+        <label>
+          Experience level
+          <select name="skill" value={filters.skill} onChange={handleFilterChange}>
+            <option value="">Any level</option>
+            {SKILL_LEVELS.map(level => <option key={level}>{level}</option>)}
+          </select>
+        </label>
+        <label>
+          Date
+          <input type="date" name="date" value={filters.date} onChange={handleFilterChange} />
+        </label>
+        <label>
+          Location
+          <input
+            type="text"
+            name="location"
+            placeholder="Any location"
+            value={filters.location}
+            onChange={handleFilterChange}
+          />
+        </label>
+        <button type="submit" className="btn">Filter</button>
+        <button type="button" className="btn btn-secondary" onClick={handleFilterClear}>Clear</button>
+      </form>
+
+      {error && <p className="error">{error}</p>}
+      {actionError && <p className="error">{actionError}</p>}
+
+      {events && events.length === 0 && (
+        <p className="empty">
+          {hasFilters ? 'No events match your filters.' : 'No events yet. Create the first one!'}
+        </p>
       )}
+
+      {events && events.map(event => (
+        <EventCard
+          key={event.id}
+          event={event}
+          busy={busyId === event.id}
+          onJoin={target => changeMembership(target, 'POST')}
+          onLeave={target => changeMembership(target, 'DELETE')}
+        />
+      ))}
     </main>
   )
 }

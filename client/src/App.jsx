@@ -3,6 +3,10 @@ import Login from './Login.jsx';
 import SignUp from './SignUp.jsx';
 import EditProfilePage from './EditProfileForm.jsx'
 import Events from './Events.jsx'
+import Layout from './Layout.jsx';
+import Home from './Home.jsx';
+import FindPlayers from './FindPlayers.jsx';
+import PlayerProfile from './PlayerProfile.jsx';
 
 export default function App() {
   return (
@@ -11,8 +15,13 @@ export default function App() {
         <Route path="/" element={<Navigate to="/login" />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/profile" element={<EditProfilePage />} />
-        <Route path="/events" element={<Events />} />
+        <Route element={<Layout />}>
+          <Route path="/profile" element={<EditProfilePage />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/players" element={<FindPlayers />} />
+          <Route path="/players/:username" element={<PlayerProfile />} />
+          <Route path="/events" element={<Events />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

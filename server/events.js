@@ -1,0 +1,246 @@
+import { Router } from 'express';
+import supabase, { SPORTS, SKILL_LEVELS } from './db.js';
+
+const router = Router();
+
+const EVENT_COLUMNS = `
+    id, creator, sport, skill_level, location, starts_at, player_limit, description,
+    host:profiles!events_creator_fkey(name),
+    event_participants(username, joined_at, profiles(name))
+`;
+
+const INVALID_UUID = '22P02';
+const UNIQUE_VIOLATION = '23505';
+
+const isUpcoming = (row) => new Date(row.starts_at) > new Date();
+
+function joinOrder(row) {
+    return [...row.event_participants].sort(
+        (a, b) => new Date(a.joined_at) - new Date(b.joined_at) || a.username.localeCompare(b.username)
+    );
+}
+
+function serialize(row, username) {
+    const participants = joinOrder(row);
+
+    return {
+        id: row.id,
+        sport: row.sport,
+        skillLevel: row.skill_level,
+        location: row.location,
+        startsAt: row.starts_at,
+        playerLimit: row.player_limit,
+        description: row.description,
+        creatorUsername: row.creator,
+        creatorName: row.host?.name ?? row.creator,
+        participants: participants.map((entry) => ({
+            username: entry.username,
+            name: entry.profiles?.name ?? entry.username,
+        })),
+        isFull: participants.length >= row.player_limit,
+        isCreator: row.creator === username,
+        joined: participants.some((entry) => entry.username === username),
+    };
+}
+
+async function findEvent(id) {
+    const { data, error } = await supabase
+        .from('events')
+        .select(EVENT_COLUMNS)
+        .eq('id', id)
+        .maybeSingle();
+
+    if (error && error.code !== INVALID_UUID) throw error;
+    return data ?? null;
+}
+
+const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+router.get('/', async (req, res) => {
+    const { sport, skill, location, from, to } = req.query;
+    const fromDate = from ? new Date(from) : null;
+    const toDate = to ? new Date(to) : null;
+
+    if ((sport && !SPORTS.includes(sport)) || (skill && !SKILL_LEVELS.includes(skill))) {
+        return res.status(400).json({ error: 'Invalid sport or experience level.' });
+    }
+    if ((fromDate && isNaN(fromDate)) || (toDate && isNaN(toDate))) {
+        return res.status(400).json({ error: 'Invalid date filter.' });
+    }
+
+    let query = supabase
+        .from('events')
+        .select(EVENT_COLUMNS)
+        .gt('starts_at', new Date().toISOString())
+        .order('starts_at', { ascending: true });
+
+    if (sport) query = query.eq('sport', sport);
+    if (skill) query = query.eq('skill_level', skill);
+    if (location?.trim()) query = query.ilike('location', `%${escapeLike(location.trim())}%`);
+    if (fromDate) query = query.gte('starts_at', fromDate.toISOString());
+    if (toDate) query = query.lt('starts_at', toDate.toISOString());
+
+    const { data, error } = await query;
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not load events.' });
+    }
+
+    res.json(data.map((row) => serialize(row, req.username)));
+});
+
+router.get('/mine', async (req, res) => {
+    const { data: memberships, error: membershipError } = await supabase
+        .from('event_participants')
+        .select('event_id')
+        .eq('username', req.username);
+
+    if (membershipError) {
+        return res.status(500).json({ error: 'Could not load your events.' });
+    }
+    if (memberships.length === 0) {
+        return res.json([]);
+    }
+
+    const { data, error } = await supabase
+        .from('events')
+        .select(EVENT_COLUMNS)
+        .in('id', memberships.map((entry) => entry.event_id))
+        .gt('starts_at', new Date().toISOString())
+        .order('starts_at', { ascending: true });
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not load your events.' });
+    }
+
+    res.json(data.map((row) => serialize(row, req.username)));
+});
+
+router.post('/', async (req, res) => {
+    const { sport, skillLevel, location, startsAt, playerLimit, description } = req.body ?? {};
+    const limit = Number(playerLimit);
+    const start = new Date(startsAt);
+
+    if (!sport || !skillLevel || !location?.trim() || !startsAt || !playerLimit) {
+        return res.status(400).json({ error: 'Please fill out all required fields.' });
+    }
+    if (!SPORTS.includes(sport) || !SKILL_LEVELS.includes(skillLevel)) {
+        return res.status(400).json({ error: 'Invalid sport or experience level.' });
+    }
+    if (isNaN(start) || start <= new Date()) {
+        return res.status(400).json({ error: 'Please choose a time in the future.' });
+    }
+    if (!Number.isInteger(limit) || limit < 2) {
+        return res.status(400).json({ error: 'Player limit must be at least 2.' });
+    }
+
+    const { data: created, error: createError } = await supabase
+        .from('events')
+        .insert({
+            creator: req.username,
+            sport,
+            skill_level: skillLevel,
+            location: location.trim(),
+            starts_at: start.toISOString(),
+            player_limit: limit,
+            description: typeof description === 'string' ? description.trim() : '',
+        })
+        .select('id')
+        .single();
+
+    if (createError) {
+        return res.status(500).json({ error: 'Could not create the event.' });
+    }
+
+    const { error: joinError } = await supabase
+        .from('event_participants')
+        .insert({ event_id: created.id, username: req.username });
+
+    if (joinError) {
+        await supabase.from('events').delete().eq('id', created.id);
+        return res.status(500).json({ error: 'Could not create the event.' });
+    }
+
+    try {
+        res.status(201).json(serialize(await findEvent(created.id), req.username));
+    } catch {
+        res.status(500).json({ error: 'The event was created but could not be loaded.' });
+    }
+});
+
+router.post('/:id/join', async (req, res) => {
+    try {
+        const event = await findEvent(req.params.id);
+
+        if (!event) {
+            return res.status(404).json({ error: 'Event not found.' });
+        }
+        if (!isUpcoming(event)) {
+            return res.status(400).json({ error: 'This event has already started.' });
+        }
+        if (event.event_participants.some((entry) => entry.username === req.username)) {
+            return res.status(409).json({ error: 'You have already joined this event.' });
+        }
+        if (event.event_participants.length >= event.player_limit) {
+            return res.status(409).json({ error: 'This event is full.' });
+        }
+
+        const { error } = await supabase
+            .from('event_participants')
+            .insert({ event_id: event.id, username: req.username });
+
+        if (error?.code === UNIQUE_VIOLATION) {
+            return res.status(409).json({ error: 'You have already joined this event.' });
+        }
+        if (error) throw error;
+
+        const updated = await findEvent(event.id);
+        const position = joinOrder(updated).findIndex((entry) => entry.username === req.username);
+
+        if (position >= updated.player_limit) {
+            await supabase
+                .from('event_participants')
+                .delete()
+                .eq('event_id', event.id)
+                .eq('username', req.username);
+            return res.status(409).json({ error: 'This event is full.' });
+        }
+
+        res.json(serialize(updated, req.username));
+    } catch {
+        res.status(500).json({ error: 'Could not join the event.' });
+    }
+});
+
+router.delete('/:id/join', async (req, res) => {
+    try {
+        const event = await findEvent(req.params.id);
+
+        if (!event) {
+            return res.status(404).json({ error: 'Event not found.' });
+        }
+        if (!isUpcoming(event)) {
+            return res.status(400).json({ error: 'This event has already started.' });
+        }
+        if (event.creator === req.username) {
+            return res.status(400).json({ error: 'You cannot leave an event you created.' });
+        }
+        if (!event.event_participants.some((entry) => entry.username === req.username)) {
+            return res.status(409).json({ error: 'You have not joined this event.' });
+        }
+
+        const { error } = await supabase
+            .from('event_participants')
+            .delete()
+            .eq('event_id', event.id)
+            .eq('username', req.username);
+
+        if (error) throw error;
+
+        res.json(serialize(await findEvent(event.id), req.username));
+    } catch {
+        res.status(500).json({ error: 'Could not leave the event.' });
+    }
+});
+
+export default router;

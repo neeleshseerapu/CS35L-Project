@@ -1,0 +1,53 @@
+const API = 'http://localhost:3001';
+const TOKEN_KEY = 'token';
+
+export const SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Volleyball', 'Football'];
+export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+export function getToken() {
+    try {
+        return localStorage.getItem(TOKEN_KEY);
+    } catch {
+        return null;
+    }
+}
+
+export function clearToken() {
+    try {
+        localStorage.removeItem(TOKEN_KEY);
+    } catch {
+        return;
+    }
+}
+
+export async function api(path, { method = 'GET', body } = {}) {
+    const headers = {};
+    const token = getToken();
+
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (body) headers['Content-Type'] = 'application/json';
+
+    let res;
+    try {
+        res = await fetch(`${API}${path}`, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+        });
+    } catch {
+        throw new Error('Could not reach the server. Is it running?');
+    }
+
+    const data = await res.json().catch(() => ({}));
+
+    if (res.status === 401) {
+        clearToken();
+        window.location.assign('/login');
+    }
+
+    if (!res.ok) {
+        throw new Error(data.error || 'Something went wrong.');
+    }
+
+    return data;
+}
