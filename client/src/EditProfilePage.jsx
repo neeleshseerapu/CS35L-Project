@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import EditProfileForm from "./EditProfileForm";
 import ProfileView from "./ProfileView";
 
+const API = "http://localhost:3001";
+
 const initialProfile = {
   name: "Alex Rivera",
   email: "alex@school.edu",
@@ -57,7 +59,7 @@ export default function EditProfile() {
     });
   }
 
-  function handleSave() {
+  async function handleSave() {
     const missingSkill = draft.sports.some(
       (sport) => sport.sport.trim() && !sport.skill,
     );
@@ -73,10 +75,27 @@ export default function EditProfile() {
       );
       return;
     }
-
     setProfile(draft);
     setIsEditing(false);
     setError("");
+
+    try {
+      const res = await fetch(`${API}/api/profiles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profile),
+      });
+      const data = await res.json();
+
+      console.log(res);
+
+      if (res.status !== 200) {
+        setError(data.error); // wrong password: show error, stay on the page
+        return;
+      }
+    } catch {
+      setError("Could not reach the server. Is it running?");
+    }
   }
 
   return isEditing ? (
