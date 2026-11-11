@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './Login.jsx';
 import SignUp from './SignUp.jsx';
+import EditProfilePage from './EditProfileForm.jsx'
+import Events from './Events.jsx'
 
 export default function App() {
   return (
