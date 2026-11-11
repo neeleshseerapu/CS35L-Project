@@ -2,6 +2,7 @@ import "dotenv/config"; // loads keys from server/.env into process.env
 import express from "express";
 import cors from "cors";
 import { createClient } from "@supabase/supabase-js";
+import profileRouter from "./profile.js";
 
 const app = express();
 app.use(cors()); // lets the React app (localhost:5173) call this server
@@ -98,9 +99,7 @@ app.post("/api/auth/logout", async (req, res) => {
   res.status(200).json({ message: `Signed out of ${email}` });
 });
 
-// UPDATE PROFILE: saves newly updated profile
-app.post("/api/profiles", async (req, res) => {
-  console.log("TEdsttsts");
-});
+// profile router
+app.use("/api/profile", currentUser, profileRouter);
 
 app.listen(3001, () => console.log("Server running on http://localhost:3001"));

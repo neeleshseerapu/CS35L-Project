@@ -9,7 +9,6 @@ const initialProfile = {
   email: "alex@school.edu",
   year: "Sophomore",
   major: "Computer Science",
-  bio: "Looking for casual pickup games.",
   sports: [
     { id: 1, sport: "Basketball", skill: "Intermediate", positions: "Guard" },
   ],
