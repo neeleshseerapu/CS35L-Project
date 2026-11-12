@@ -1,12 +1,12 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './Login.jsx';
-import SignUp from './SignUp.jsx';
-import EditProfilePage from './EditProfileForm.jsx'
-import Events from './Events.jsx'
-import Layout from './Layout.jsx';
-import Home from './Home.jsx';
-import FindPlayers from './FindPlayers.jsx';
-import PlayerProfile from './PlayerProfile.jsx';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./Login.jsx";
+import SignUp from "./SignUp.jsx";
+import EditProfilePage from "./EditProfilePage.jsx";
+import Events from "./Events.jsx";
+import Layout from "./Layout.jsx";
+import Home from "./Home.jsx";
+import FindPlayers from "./FindPlayers.jsx";
+import PlayerProfile from "./PlayerProfile.jsx";
 
 export default function App() {
   return (
