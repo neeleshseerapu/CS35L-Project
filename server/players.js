@@ -102,6 +102,7 @@ router.get('/:username', async (req, res) => {
     res.json({
         username: profile.username,
         name: profile.name,
+        isMe: profile.username === req.username,
         year: profile.year ?? null,
         major: profile.major ?? null,
         bio: profile.bio ?? null,
