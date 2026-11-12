@@ -1,25 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import EditMyProfileForm from "./EditMyProfileForm";
 import MyProfileView from "./MyProfileView";
-
-const API = "http://localhost:3001";
-
-const initialProfile = {
-  name: "Alex Rivera",
-  email: "alex@school.edu",
-  year: "Sophomore",
-  major: "Computer Science",
-  sports: [
-    { id: 1, sport: "Basketball", skill: "Intermediate", positions: "Guard" },
-  ],
-};
+import { api } from "./api";
 
 export default function MyProfilePage() {
-  const [profile, setProfile] = useState(initialProfile);
-  const [draft, setDraft] = useState(initialProfile);
+  const [profile, setProfile] = useState(null);
+  const [draft, setDraft] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    api("/api/profile")
+      .then((data) => {
+        const loaded = {
+          name: data.name,
+          year: data.year ?? "",
+          major: data.major ?? "",
+          sports: data.profile_sports.map((s, i) => ({
+            id: i,
+            sport: s.sport,
+            skill: s.skill,
+            positions: s.positions ?? "",
+          })),
+        };
+        setProfile(loaded);
+        setDraft(loaded);
+      })
+      .catch((err) => setError(err.message));
+  }, []);
 
   function startEditing() {
     setDraft(profile);
@@ -74,28 +83,18 @@ export default function MyProfilePage() {
       );
       return;
     }
-    setProfile(draft);
-    setIsEditing(false);
-    setError("");
 
     try {
-      const res = await fetch(`${API}/api/profiles`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(profile),
-      });
-      const data = await res.json();
-
-      console.log(res);
-
-      if (res.status !== 200) {
-        setError(data.error); // wrong password: show error, stay on the page
-        return;
-      }
-    } catch {
-      setError("Could not reach the server. Is it running?");
+      await api("/api/profile", { method: "PUT", body: draft });
+      setProfile(draft);
+      setIsEditing(false);
+      setError("");
+    } catch (err) {
+      setError(err.message);
     }
   }
+
+  if (!profile) return <p>{error || "Loading..."}</p>;
 
   return isEditing ? (
     <EditMyProfileForm
