@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import EditProfileForm from "./EditProfileForm";
-import ProfileView from "./ProfileView";
+import EditMyProfileForm from "./EditMyProfileForm";
+import MyProfileView from "./MyProfileView";
 
 const API = "http://localhost:3001";
 
@@ -14,7 +14,7 @@ const initialProfile = {
   ],
 };
 
-export default function EditProfile() {
+export default function MyProfilePage() {
   const [profile, setProfile] = useState(initialProfile);
   const [draft, setDraft] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
@@ -98,7 +98,7 @@ export default function EditProfile() {
   }
 
   return isEditing ? (
-    <EditProfileForm
+    <EditMyProfileForm
       draft={draft}
       setDraft={setDraft}
       showDetails={showDetails}
@@ -111,6 +111,6 @@ export default function EditProfile() {
       onCancel={cancelEditing}
     />
   ) : (
-    <ProfileView profile={profile} onEdit={startEditing} />
+    <MyProfileView profile={profile} onEdit={startEditing} />
   );
 }

@@ -1,11 +1,15 @@
 import React from "react";
 
-export default function ProfileView({ profile, onEdit }) {
+export default function MyProfileView({ profile, onEdit }) {
   return (
     <div>
       <h1>My Profile</h1>
-      <p><strong>{profile.name}</strong></p>
-      <p>{profile.year} · {profile.major}</p>
+      <p>
+        <strong>{profile.name}</strong>
+      </p>
+      <p>
+        {profile.year} · {profile.major}
+      </p>
       <p>{profile.bio}</p>
 
       <h2>Sports</h2>

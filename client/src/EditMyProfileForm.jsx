@@ -2,7 +2,7 @@ import React from "react";
 
 const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
-export default function EditProfileForm({
+export default function EditMyProfileForm({
   draft,
   setDraft,
   showDetails,
