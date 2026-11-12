@@ -1,14 +1,14 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './Login.jsx';
-import SignUp from './SignUp.jsx';
-import EditProfilePage from './EditProfileForm.jsx'
-import Events from './Events.jsx'
-import Layout from './Layout.jsx';
-import Home from './Home.jsx';
-import FindPlayers from './FindPlayers.jsx';
-import PlayerProfile from './PlayerProfile.jsx';
-import Messages from './Messages.jsx';
-import Conversation from './Conversation.jsx';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./Login.jsx";
+import SignUp from "./SignUp.jsx";
+import MyProfilePage from "./MyProfilePage.jsx";
+import Events from "./Events.jsx";
+import Layout from "./Layout.jsx";
+import Home from "./Home.jsx";
+import FindPlayers from "./FindPlayers.jsx";
+import PlayerProfile from "./PlayerProfile.jsx";
+import Messages from "./Messages.jsx";
+import Conversation from "./Conversation.jsx";
 
 export default function App() {
   return (
@@ -18,7 +18,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route element={<Layout />}>
-          <Route path="/profile" element={<EditProfilePage />} />
+          <Route path="/profile" element={<MyProfilePage />} />
           <Route path="/home" element={<Home />} />
           <Route path="/players" element={<FindPlayers />} />
           <Route path="/players/:username" element={<PlayerProfile />} />

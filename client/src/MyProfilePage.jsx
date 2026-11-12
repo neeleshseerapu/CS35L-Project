@@ -1,24 +1,34 @@
-import React, { useState } from "react";
-import EditProfileForm from "./EditProfileForm";
-import ProfileView from "./ProfileView";
+import React, { useState, useEffect } from "react";
+import EditMyProfileForm from "./EditMyProfileForm";
+import MyProfileView from "./MyProfileView";
+import { api } from "./api";
 
-const initialProfile = {
-  name: "Alex Rivera",
-  email: "alex@school.edu",
-  year: "Sophomore",
-  major: "Computer Science",
-  bio: "Looking for casual pickup games.",
-  sports: [
-    { id: 1, sport: "Basketball", skill: "Intermediate", positions: "Guard" },
-  ],
-};
-
-export default function EditProfile() {
-  const [profile, setProfile] = useState(initialProfile);
-  const [draft, setDraft] = useState(initialProfile);
+export default function MyProfilePage() {
+  const [profile, setProfile] = useState(null);
+  const [draft, setDraft] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    api("/api/profile")
+      .then((data) => {
+        const loaded = {
+          name: data.name,
+          year: data.year ?? "",
+          major: data.major ?? "",
+          sports: data.profile_sports.map((s, i) => ({
+            id: i,
+            sport: s.sport,
+            skill: s.skill,
+            positions: s.positions ?? "",
+          })),
+        };
+        setProfile(loaded);
+        setDraft(loaded);
+      })
+      .catch((err) => setError(err.message));
+  }, []);
 
   function startEditing() {
     setDraft(profile);
@@ -57,7 +67,7 @@ export default function EditProfile() {
     });
   }
 
-  function handleSave() {
+  async function handleSave() {
     const missingSkill = draft.sports.some(
       (sport) => sport.sport.trim() && !sport.skill,
     );
@@ -74,13 +84,20 @@ export default function EditProfile() {
       return;
     }
 
-    setProfile(draft);
-    setIsEditing(false);
-    setError("");
+    try {
+      await api("/api/profile", { method: "PUT", body: draft });
+      setProfile(draft);
+      setIsEditing(false);
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
+  if (!profile) return <p>{error || "Loading..."}</p>;
+
   return isEditing ? (
-    <EditProfileForm
+    <EditMyProfileForm
       draft={draft}
       setDraft={setDraft}
       showDetails={showDetails}
@@ -93,6 +110,6 @@ export default function EditProfile() {
       onCancel={cancelEditing}
     />
   ) : (
-    <ProfileView profile={profile} onEdit={startEditing} />
+    <MyProfileView profile={profile} onEdit={startEditing} />
   );
 }

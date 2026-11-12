@@ -2,7 +2,7 @@ import React from "react";
 
 const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
-export default function EditProfileForm({
+export default function EditMyProfileForm({
   draft,
   setDraft,
   showDetails,
@@ -32,7 +32,9 @@ export default function EditProfileForm({
           >
             <option value="">Select skill level</option>
             {SKILL_LEVELS.map((level) => (
-              <option key={level} value={level}>{level}</option>
+              <option key={level} value={level}>
+                {level}
+              </option>
             ))}
           </select>
           <input
@@ -83,7 +85,7 @@ export default function EditProfileForm({
 
       {error && <p>{error}</p>}
       <div>
-        <button onClick={onSave}>Save</button>{" "}
+        <button onClick={async () => await onSave()}>Save</button>{" "}
         <button onClick={onCancel}>Cancel</button>
       </div>
     </div>
