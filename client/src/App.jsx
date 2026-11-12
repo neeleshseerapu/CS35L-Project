@@ -7,6 +7,8 @@ import Layout from './Layout.jsx';
 import Home from './Home.jsx';
 import FindPlayers from './FindPlayers.jsx';
 import PlayerProfile from './PlayerProfile.jsx';
+import Messages from './Messages.jsx';
+import Conversation from './Conversation.jsx';
 
 export default function App() {
   return (
@@ -21,6 +23,8 @@ export default function App() {
           <Route path="/players" element={<FindPlayers />} />
           <Route path="/players/:username" element={<PlayerProfile />} />
           <Route path="/events" element={<Events />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/messages/:username" element={<Conversation />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import currentUser from './currentUser.js';
 import playersRouter from './players.js';
 import eventsRouter from './events.js';
+import messagesRouter from './messages.js';
 
 const app = express();
 app.use(cors());                              // lets the React app (localhost:5173) call this server
@@ -97,10 +98,13 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(200).json({ token, username: user.username });
 });
 
+
+//routers for events and players
 app.use('/api/players', currentUser, playersRouter);
 app.use('/api/events', currentUser, eventsRouter);
+app.use('/api/messages', currentUser, messagesRouter);
 
 app.listen(3001, () => console.log('Server running on http://localhost:3001'));
 
 
-// UPDATE PROFILE
+

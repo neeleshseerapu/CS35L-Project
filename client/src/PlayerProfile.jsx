@@ -41,6 +41,14 @@ export default function PlayerProfile() {
                     </p>
                     {player.bio && <p>{player.bio}</p>}
 
+                    {!player.isMe && (
+                        <p className="profile-actions">
+                            <Link className="btn" to={`/messages/${encodeURIComponent(player.username)}`}>
+                                Message
+                            </Link>
+                        </p>
+                    )}
+
                     <h2>Sports</h2>
                     {player.sports.length === 0 ? (
                         <p className="empty">No sports listed yet.</p>
