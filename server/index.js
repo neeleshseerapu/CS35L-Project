@@ -38,8 +38,11 @@ app.post("/api/auth/signup", async (req, res) => {
     });
   }
 
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    return res.status(400).json({ error: "Please enter a valid email." });
+  if (!/^[^\s@]+@(g\.)?ucla\.edu$/.test(email)) {
+    return res
+      .status(400)
+      .json({ error: "Please use your @ucla.edu or @g.ucla.edu email."
+    });
   }
 
   if (password.length < 8) {
