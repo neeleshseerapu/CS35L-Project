@@ -27,15 +27,10 @@ export default function Login() {
             }
 
             localStorage.setItem('token', data.token);
-            navigate('/profile');
+            navigate('/home');
         } catch {
             setError('Could not reach the server. Is it running?');
         }
-    }
-
-    function handleLogout() {
-        localStorage.removeItem('token');
-        navigate('/login');
     }
 
     return (
