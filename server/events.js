@@ -22,7 +22,7 @@ function joinOrder(row) {
 
 function serialize(row, username) {
     const participants = joinOrder(row);
-
+    let waitlistPosition = Math.max(0, participants.findIndex((entry) => entry.username === username) + 1 - row.player_limit);
     return {
         id: row.id,
         sport: row.sport,
@@ -33,13 +33,16 @@ function serialize(row, username) {
         description: row.description,
         creatorUsername: row.creator,
         creatorName: row.host?.name ?? row.creator,
-        participants: participants.map((entry) => ({
+        participants: participants.filter((entry, index) => index < row.player_limit).map((entry) => ({
             username: entry.username,
             name: entry.profiles?.name ?? entry.username,
         })),
         isFull: participants.length >= row.player_limit,
         isCreator: row.creator === username,
-        joined: participants.some((entry) => entry.username === username),
+        joined: participants.some((entry) => entry.username === username && waitlistPosition === 0),
+        waitlistPosition: waitlistPosition,
+        isWaitlisted: waitlistPosition > 0,
+        waitlistCount: Math.max(0, participants.length - row.player_limit),
     };
 }
 
@@ -181,9 +184,6 @@ router.post('/:id/join', async (req, res) => {
         if (event.event_participants.some((entry) => entry.username === req.username)) {
             return res.status(409).json({ error: 'You have already joined this event.' });
         }
-        if (event.event_participants.length >= event.player_limit) {
-            return res.status(409).json({ error: 'This event is full.' });
-        }
 
         const { error } = await supabase
             .from('event_participants')
@@ -195,16 +195,6 @@ router.post('/:id/join', async (req, res) => {
         if (error) throw error;
 
         const updated = await findEvent(event.id);
-        const position = joinOrder(updated).findIndex((entry) => entry.username === req.username);
-
-        if (position >= updated.player_limit) {
-            await supabase
-                .from('event_participants')
-                .delete()
-                .eq('event_id', event.id)
-                .eq('username', req.username);
-            return res.status(409).json({ error: 'This event is full.' });
-        }
 
         res.json(serialize(updated, req.username));
     } catch {
