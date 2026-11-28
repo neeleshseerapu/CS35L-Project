@@ -1,0 +1,21 @@
+-- one row per friend request or friendship.
+-- 'pending' = sent but not answered, 'accepted' = friends.
+-- Declining or removing deletes the row.
+create table public.friendships (
+  requester text not null,
+  addressee text not null,
+  status text not null default 'pending' check (status in ('pending', 'accepted')),
+  created_at timestamptz not null default now(),
+  primary key (requester, addressee),
+  constraint friendships_not_self check (requester <> addressee),
+  constraint friendships_requester_fkey foreign key (requester)
+    references public.profiles (username) on update cascade on delete cascade,
+  constraint friendships_addressee_fkey foreign key (addressee)
+    references public.profiles (username) on update cascade on delete cascade
+);
+
+-- Only one row per PAIR, whichever direction it was sent in
+create unique index friendships_pair_idx
+  on public.friendships (least(requester, addressee), greatest(requester, addressee));
+
+alter table public.friendships enable row level security;
