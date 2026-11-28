@@ -1,6 +1,7 @@
 import { Router } from "express";
 import supabase, { SPORTS, SKILL_LEVELS } from "./db.js";
 import { findFriendship, friendStatus } from "./friends.js";
+import { overlaps, slotKey } from "./availability.js";
 
 const router = Router();
 
@@ -23,7 +24,8 @@ router.get("/me", async (req, res) => {
 
 router.get("/", async (req, res) => {
   const { sport, skill } = req.query;
-  const suggested = !sport && !skill;
+  const overlap = req.query.overlap === "true";
+  const suggested = !sport && !skill && !overlap;
 
   if (
     (sport && !SPORTS.includes(sport)) ||
@@ -38,6 +40,21 @@ router.get("/", async (req, res) => {
     .neq("username", req.username);
 
   let mine = [];
+  let mySchedule = [];
+
+  if (overlap) {
+    const { data, error } = await supabase
+      .from("availability")
+      .select("day, slot")
+      .eq("username", req.username);
+    if (error) {
+      return res.status(500).json({ error: "Could not load players." });
+    }
+    if (data.length === 0) {
+      return res.json({ suggested, overlap, needsSchedule: true, players: [] });
+    }
+    mySchedule = data;
+  }
 
   if (suggested) {
     const { data, error } = await supabase
@@ -92,16 +109,51 @@ router.get("/", async (req, res) => {
       .matches.push({ sport: row.sport, skill: row.skill });
   }
 
+  let list = [...players.values()];
+
+  if (overlap && list.length > 0) {
+    const { data: slots, error: slotsError } = await supabase
+      .from("availability")
+      .select("username, day, slot")
+      .in(
+        "username",
+        list.map((p) => p.username),
+      );
+    if (slotsError) {
+      return res.status(500).json({ error: "Could not load players." });
+    }
+
+    const schedules = new Map();
+    for (const row of slots) {
+      if (!schedules.has(row.username)) schedules.set(row.username, []);
+      schedules.get(row.username).push(row);
+    }
+
+    const myKeys = new Set(mySchedule.map(slotKey));
+    list = list
+      .filter((p) => overlaps(mySchedule, schedules.get(p.username) ?? []))
+      .map((p) => ({
+        ...p,
+        sharedSlots: schedules
+          .get(p.username)
+          .filter((e) => myKeys.has(slotKey(e)))
+          .map(({ day, slot }) => ({ day, slot })),
+      }));
+  }
+
   res.json({
     suggested,
-    players: [...players.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    overlap,
+    players: list.sort((a, b) => a.name.localeCompare(b.name)),
   });
 });
 
 router.get("/:username", async (req, res) => {
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("*, profile_sports(sport, skill, positions)")
+    .select(
+      "*, profile_sports(sport, skill, positions), availability(day, slot)",
+    )
     .eq("username", req.params.username)
     .maybeSingle();
 
@@ -133,6 +185,10 @@ router.get("/:username", async (req, res) => {
       sport: entry.sport,
       skill: entry.skill,
       positions: entry.positions ?? "",
+    })),
+    availability: (profile.availability ?? []).map(({ day, slot }) => ({
+      day,
+      slot,
     })),
     friendStatus: isMe ? null : friendStatus(friendship, req.username),
   });

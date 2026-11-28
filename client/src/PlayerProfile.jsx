@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "./api.js";
 import FriendButton from "./FriendButton.jsx";
+import AvailabilityGrid from "./AvailabilityGrid.jsx";
+import { toKeySet } from "./availability.js";
 
 export default function PlayerProfile() {
   const { username } = useParams();
@@ -82,6 +84,13 @@ export default function PlayerProfile() {
                 </li>
               ))}
             </ul>
+          )}
+
+          <h2>Availability</h2>
+          {player.availability.length === 0 ? (
+            <p className="empty">No availability shared yet.</p>
+          ) : (
+            <AvailabilityGrid selected={toKeySet(player.availability)} />
           )}
         </>
       )}
