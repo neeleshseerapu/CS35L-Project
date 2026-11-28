@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import EditMyProfileForm from "./EditMyProfileForm";
 import MyProfileView from "./MyProfileView";
 import { api } from "./api";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import ScheduleSection from "./ScheduleSection";
 
 export default function MyProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -9,6 +11,10 @@ export default function MyProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
+  const [isComplete, setIsComplete] = useState(true);
+  const { refreshMe } = useOutletContext();
+  const navigate = useNavigate();
+  const [availability, setAvailability] = useState([]);
 
   useEffect(() => {
     api("/api/profile")
@@ -26,6 +32,11 @@ export default function MyProfilePage() {
         };
         setProfile(loaded);
         setDraft(loaded);
+        setIsComplete(data.is_complete);
+        if (!data.is_complete) {
+          setIsEditing(true);
+        }
+        setAvailability(data.availability ?? []);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -85,10 +96,23 @@ export default function MyProfilePage() {
     }
 
     try {
-      await api("/api/profile", { method: "PUT", body: draft });
+      const result = await api("/api/profile", { method: "PUT", body: draft });
       setProfile(draft);
-      setIsEditing(false);
       setError("");
+
+      if (!result.is_complete) {
+        setError("Add at least one sport to finish your profile.");
+        return;
+      }
+
+      const wasComplete = isComplete;
+      setIsComplete(true);
+      setIsEditing(false);
+      await refreshMe();
+
+      if (!wasComplete) {
+        navigate("/home");
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -96,20 +120,34 @@ export default function MyProfilePage() {
 
   if (!profile) return <p>{error || "Loading..."}</p>;
 
-  return isEditing ? (
-    <EditMyProfileForm
-      draft={draft}
-      setDraft={setDraft}
-      showDetails={showDetails}
-      setShowDetails={setShowDetails}
-      error={error}
-      updateSport={updateSport}
-      addSport={addSport}
-      removeSport={removeSport}
-      onSave={handleSave}
-      onCancel={cancelEditing}
-    />
-  ) : (
-    <MyProfileView profile={profile} onEdit={startEditing} />
+  let content;
+
+  if (isEditing) {
+    content = (
+      <EditMyProfileForm
+        draft={draft}
+        setDraft={setDraft}
+        showDetails={showDetails}
+        setShowDetails={setShowDetails}
+        error={error}
+        updateSport={updateSport}
+        addSport={addSport}
+        removeSport={removeSport}
+        onSave={handleSave}
+        onCancel={cancelEditing}
+      />
+    );
+  } else {
+    content = <>
+      <MyProfileView profile={profile} onEdit={startEditing} />
+      <ScheduleSection availability={availability} onSaved={setAvailability} />
+    </>;
+  }
+
+  return (
+    <>
+      {!isComplete && <p className="notice">Welcome! Add at least one sport to finish setting up your profile.</p>}
+      {content}
+    </>
   );
 }

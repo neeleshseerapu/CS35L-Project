@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { api, clearToken, getToken } from './api.js';
 import './Pages.css';
 
 export default function Layout() {
+    const location = useLocation();
     const navigate = useNavigate();
     const [me, setMe] = useState(null);
     const loggedIn = Boolean(getToken());
@@ -13,7 +14,7 @@ export default function Layout() {
 
         let cancelled = false;
 
-        api('/api/players/me')
+        api('/api/profile')
             .then((profile) => {
                 if (!cancelled) setMe(profile);
             })
@@ -29,8 +30,18 @@ export default function Layout() {
         navigate('/login');
     }
 
+    async function refreshMe() {
+        const profile = await api('/api/profile');
+        setMe(profile);
+        return profile;
+    }
+
     if (!loggedIn) {
         return <Navigate to="/login" replace />;
+    }
+
+    if (me && !me.is_complete && location.pathname !== '/profile') {
+        return <Navigate to="/profile" replace />;
     }
 
     return (
@@ -48,7 +59,7 @@ export default function Layout() {
                     <button className="btn btn-secondary" onClick={handleLogout}>Log out</button>
                 </div>
             </nav>
-            <Outlet />
+            <Outlet context={{ refreshMe }} />
         </>
     );
 }
