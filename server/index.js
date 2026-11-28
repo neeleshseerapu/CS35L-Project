@@ -9,6 +9,7 @@ import playersRouter from "./players.js";
 import eventsRouter from "./events.js";
 import messagesRouter from "./messages.js";
 import profileRouter from "./profile.js";
+import friendsRouter from "./friends.js";
 const app = express();
 app.use(cors()); // lets the React app (localhost:5173) call this server
 app.use(express.json()); // lets us read JSON from req.body
@@ -115,8 +116,9 @@ app.post("/api/auth/login", async (req, res) => {
   res.status(200).json({ token, username: user.username });
 });
 
-app.use('/api/players', currentUser, playersRouter);
-app.use('/api/events', currentUser, eventsRouter);
-app.use('/api/messages', currentUser, messagesRouter);
+app.use("/api/players", currentUser, playersRouter);
+app.use("/api/events", currentUser, eventsRouter);
+app.use("/api/messages", currentUser, messagesRouter);
 app.use("/api/profile", currentUser, profileRouter);
-app.listen(3001, () => console.log('Server running on http://localhost:3001'));
+app.use("/api/friends", currentUser, friendsRouter);
+app.listen(3001, () => console.log("Server running on http://localhost:3001"));
