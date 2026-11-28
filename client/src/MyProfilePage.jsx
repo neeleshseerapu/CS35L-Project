@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import EditMyProfileForm from "./EditMyProfileForm";
 import MyProfileView from "./MyProfileView";
 import { api } from "./api";
+import ScheduleSection from "./ScheduleSection";
 
 export default function MyProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -9,6 +10,7 @@ export default function MyProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
+  const [availability, setAvailability] = useState([]);
 
   useEffect(() => {
     api("/api/profile")
@@ -26,6 +28,7 @@ export default function MyProfilePage() {
         };
         setProfile(loaded);
         setDraft(loaded);
+        setAvailability(data.availability ?? []);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -110,6 +113,9 @@ export default function MyProfilePage() {
       onCancel={cancelEditing}
     />
   ) : (
-    <MyProfileView profile={profile} onEdit={startEditing} />
+    <>
+      <MyProfileView profile={profile} onEdit={startEditing} />
+      <ScheduleSection availability={availability} onSaved={setAvailability} />
+    </>
   );
 }
