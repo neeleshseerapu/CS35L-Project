@@ -52,7 +52,21 @@ router.put("/", async (req, res) => {
     }
   }
 
-  res.json({ message: "Saved." });
+  // A profile is complete once it has at least one sport
+  const { count } = await supabase
+    .from("profile_sports")
+    .select("*", { count: "exact", head: true })
+    .eq("username", req.username);
+
+  const is_complete = count > 0;
+
+  await supabase
+    .from("profiles")
+    .update({ is_complete: is_complete })
+    .eq("username", req.username);
+
+  res.json({ message: "Saved.", is_complete });
+
 });
 
 export default router;
