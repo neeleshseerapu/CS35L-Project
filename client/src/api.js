@@ -1,25 +1,8 @@
-const API = "http://localhost:3001";
-const TOKEN_KEY = "token";
+const TOKEN_KEY = 'token';
 
-export const SPORTS = [
-  "Basketball",
-  "Soccer",
-  "Tennis",
-  "Volleyball",
-  "Football",
-];
-export const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
-export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-export const DAY_LABELS = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
-};
-export const SLOTS = ["08", "10", "12", "14", "16", "18", "20"];
+export const API = 'http://localhost:3001';
+export const SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Volleyball', 'Football'];
+export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 export function getToken() {
   try {
@@ -27,6 +10,14 @@ export function getToken() {
   } catch {
     return null;
   }
+}
+
+export function setToken(token) {
+    try {
+        localStorage.setItem(TOKEN_KEY, token);
+    } catch {
+        return;
+    }
 }
 
 export function clearToken() {
