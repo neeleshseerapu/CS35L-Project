@@ -1,7 +1,7 @@
 import "dotenv/config"; // loads keys from server/.env into process.env
 import express from "express";
 import cors from "cors";
-import { createClient } from "@supabase/supabase-js";
+import supabase from "./db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import currentUser from "./currentUser.js";
@@ -12,12 +12,6 @@ import profileRouter from "./profile.js";
 const app = express();
 app.use(cors()); // lets the React app (localhost:5173) call this server
 app.use(express.json()); // lets us read JSON from req.body
-
-const supabaseAdmin = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SECRET_KEY,
-  { auth: { persistSession: false } },
-);
 
 // SIGNUP: create the user's profile in supabase and send them a confirmation email
 app.post("/api/auth/signup", async (req, res) => {
@@ -50,7 +44,7 @@ app.post("/api/auth/signup", async (req, res) => {
 
   const password_hash = await bcrypt.hash(password, 10);
 
-  const { error: userError } = await supabaseAdmin
+  const { error: userError } = await supabase
     .from("users")
     .insert({ username, email, password_hash });
 
@@ -64,12 +58,12 @@ app.post("/api/auth/signup", async (req, res) => {
     return res.status(500).json({ error: "Could not create account." });
   }
 
-  const { error: profileError } = await supabaseAdmin
+  const { error: profileError } = await supabase
     .from("profiles")
     .insert({ username, name });
 
   if (profileError) {
-    await supabaseAdmin.from("users").delete().eq("username", username); // ensuring that an error will not create a user without a profile
+    await supabase.from("users").delete().eq("username", username); // ensuring that an error will not create a user without a profile
     return res.status(500).json({ error: "Could not create profile." });
   }
 
@@ -94,7 +88,7 @@ app.post("/api/auth/login", async (req, res) => {
 
   const column = login.includes("@") ? "email" : "username";
 
-  const { data: user } = await supabaseAdmin
+  const { data: user } = await supabase
     .from("users")
     .select("username, password_hash")
     .eq(column, login)
