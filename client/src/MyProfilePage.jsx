@@ -3,6 +3,7 @@ import EditMyProfileForm from "./EditMyProfileForm";
 import MyProfileView from "./MyProfileView";
 import { api } from "./api";
 import { useNavigate, useOutletContext } from "react-router-dom";
+import ScheduleSection from "./ScheduleSection";
 
 export default function MyProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -13,6 +14,7 @@ export default function MyProfilePage() {
   const [isComplete, setIsComplete] = useState(true);
   const { refreshMe } = useOutletContext();
   const navigate = useNavigate();
+  const [availability, setAvailability] = useState([]);
 
   useEffect(() => {
     api("/api/profile")
@@ -34,6 +36,7 @@ export default function MyProfilePage() {
         if (!data.is_complete) {
           setIsEditing(true);
         }
+        setAvailability(data.availability ?? []);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -135,7 +138,10 @@ export default function MyProfilePage() {
       />
     );
   } else {
-    content = <MyProfileView profile={profile} onEdit={startEditing} />;
+    content = <>
+      <MyProfileView profile={profile} onEdit={startEditing} />
+      <ScheduleSection availability={availability} onSaved={setAvailability} />
+    </>;
   }
 
   return (

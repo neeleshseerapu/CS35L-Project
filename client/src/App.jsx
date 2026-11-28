@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { getToken } from "./api.js";
 import Login from "./Login.jsx";
 import SignUp from "./SignUp.jsx";
 import MyProfilePage from "./MyProfilePage.jsx";
@@ -10,13 +11,22 @@ import PlayerProfile from "./PlayerProfile.jsx";
 import Messages from "./Messages.jsx";
 import Conversation from "./Conversation.jsx";
 
+// handles case where user is logged out vs when they are logged in
+function RootRedirect() {
+  return <Navigate to={getToken() ? "/home" : "/login"} replace />;
+}
+
+function LoggedOutOnly({ children }) {
+  return getToken() ? <Navigate to="/home" replace /> : children;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<LoggedOutOnly><Login /></LoggedOutOnly>} />
+        <Route path="/signup" element={<LoggedOutOnly><SignUp /></LoggedOutOnly>} />
         <Route element={<Layout />}>
           <Route path="/profile" element={<MyProfilePage />} />
           <Route path="/home" element={<Home />} />

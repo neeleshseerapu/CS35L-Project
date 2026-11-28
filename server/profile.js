@@ -1,12 +1,15 @@
 import { Router } from "express";
 import supabase from "./db.js";
+import { isValidSlot, uniqueSlots } from "./availability.js";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("*, profile_sports(sport, skill, positions)")
+    .select(
+      "*, profile_sports(sport, skill, positions), availability(day, slot)",
+    )
     .eq("username", req.username)
     .maybeSingle();
 
@@ -69,4 +72,34 @@ router.put("/", async (req, res) => {
 
 });
 
+// PUT /api/profile/availability  body: { availability: [{ day:"mon", slot:"18" }, ...] }
+router.put("/availability", async (req, res) => {
+  const { availability } = req.body ?? {};
+
+  if (!Array.isArray(availability) || !availability.every(isValidSlot)) {
+    return res.status(400).json({ error: "Invalid availability." });
+  }
+
+  const { error: deleteError } = await supabase
+    .from("availability")
+    .delete()
+    .eq("username", req.username);
+  if (deleteError)
+    return res.status(500).json({ error: "Could not save your schedule." });
+
+  const rows = uniqueSlots(availability).map((e) => ({
+    username: req.username,
+    day: e.day,
+    slot: e.slot,
+  }));
+  if (rows.length > 0) {
+    const { error: insertError } = await supabase
+      .from("availability")
+      .insert(rows);
+    if (insertError)
+      return res.status(500).json({ error: "Could not save your schedule." });
+  }
+
+  res.json({ availability: rows.map(({ day, slot }) => ({ day, slot })) });
+});
 export default router;
