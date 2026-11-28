@@ -23,15 +23,25 @@ export default function EventCard({ event, busy, onJoin, onLeave, showParticipan
             )}
 
             <div className="event-card-actions">
-                {event.isCreator ? (
-                    <span className="hint">Your event</span>
-                ) : event.joined ? (
+                {event.isCreator && <span className="hint">Your event</span>}
+                {!event.isCreator && event.joined && (
                     <button className="btn btn-secondary" disabled={busy} onClick={() => onLeave(event)}>
                         Leave
                     </button>
-                ) : (
-                    <button className="btn" disabled={busy || event.isFull} onClick={() => onJoin(event)}>
-                        Join
+                )}
+                {!event.isCreator && !event.joined && !event.isFull && (
+                    <button className="btn" disabled={busy} onClick={() => onJoin(event)}>
+                        Join ({event.playerLimit - event.participants.length} spot{event.playerLimit - event.participants.length > 1 ? 's' : ''} left)
+                    </button>
+                )}
+                {!event.isCreator && !event.joined && event.isFull && !event.isWaitlisted && (
+                    <button className="btn" disabled={busy} onClick={() => onJoin(event)}>
+                        Join Waitlist ({event.waitlistCount} waiting)
+                    </button>
+                )}
+                {!event.isCreator && !event.joined && event.isFull && event.isWaitlisted && (
+                    <button className="btn" disabled={busy} onClick={() => onLeave(event)}>
+                        Drop Waitlist (#{event.waitlistPosition} in line)
                     </button>
                 )}
             </div>
