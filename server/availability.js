@@ -19,3 +19,9 @@ export function uniqueSlots(entries) {
   for (const e of entries) seen.set(slotKey(e), { day: e.day, slot: e.slot });
   return [...seen.values()];
 }
+
+// true when two schedules share at least one key "mon-18"
+export function overlaps(mine, theirs) {
+  const myKeys = new Set(mine.map(slotKey));
+  return theirs.some((entry) => myKeys.has(slotKey(entry)));
+}
