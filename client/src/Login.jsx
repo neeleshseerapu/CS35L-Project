@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-
-const API = 'http://localhost:3001';
+import { API, setToken } from './api.js';
 
 export default function Login() {
     const navigate = useNavigate();
@@ -26,7 +25,7 @@ export default function Login() {
                 return;
             }
 
-            localStorage.setItem('token', data.token);
+            setToken(data.token);
             navigate('/home');
         } catch {
             setError('Could not reach the server. Is it running?');

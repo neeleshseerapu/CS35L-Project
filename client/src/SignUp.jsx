@@ -1,7 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
-const API = 'http://localhost:3001';
-
+import { API, setToken } from './api.js';
 
 export default function SignUp() {
     const navigate = useNavigate();
@@ -29,7 +28,7 @@ export default function SignUp() {
                 return;
             }
             
-            localStorage.setItem('token', data.token);
+            setToken(data.token);
             navigate('/profile');
         }
         catch {

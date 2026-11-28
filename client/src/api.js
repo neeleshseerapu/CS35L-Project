@@ -1,6 +1,6 @@
-const API = 'http://localhost:3001';
 const TOKEN_KEY = 'token';
 
+export const API = 'http://localhost:3001';
 export const SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Volleyball', 'Football'];
 export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
@@ -9,6 +9,14 @@ export function getToken() {
         return localStorage.getItem(TOKEN_KEY);
     } catch {
         return null;
+    }
+}
+
+export function setToken(token) {
+    try {
+        localStorage.setItem(TOKEN_KEY, token);
+    } catch {
+        return;
     }
 }
 
