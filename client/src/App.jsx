@@ -10,6 +10,7 @@ import FindPlayers from "./FindPlayers.jsx";
 import PlayerProfile from "./PlayerProfile.jsx";
 import Messages from "./Messages.jsx";
 import Conversation from "./Conversation.jsx";
+import Friends from "./Friends.jsx";
 import Verify from "./Verify.jsx";
 
 // handles case where user is logged out vs when they are logged in
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/players/:username" element={<PlayerProfile />} />
           <Route path="/events" element={<Events />} />
           <Route path="/messages" element={<Messages />} />
+          <Route path="/friends" element={<Friends />} />
           <Route path="/messages/:username" element={<Conversation />} />
         </Route>
       </Routes>
