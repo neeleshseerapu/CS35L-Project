@@ -293,3 +293,6 @@ a.btn {
   font: inherit;
   font-size: 15px;
 }
+
+.friend-row { display: flex; justify-content: space-between; align-items: center; }
+.friend-actions { display: flex; gap: 8px; }

@@ -52,6 +52,7 @@ export default function Layout() {
                     <NavLink to="/players">Find Players</NavLink>
                     <NavLink to="/events">Events</NavLink>
                     <NavLink to="/messages">Messages</NavLink>
+                    <NavLink to="/friends">Friends</NavLink>
                     <NavLink to="/profile">Profile</NavLink>
                 </div>
                 <div className="nav-user">

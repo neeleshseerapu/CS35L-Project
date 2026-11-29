@@ -1,5 +1,6 @@
 import { Router } from "express";
 import supabase, { SPORTS, SKILL_LEVELS } from "./db.js";
+import { findFriendship, friendStatus } from "./friends.js";
 import { overlaps, slotKey } from "./availability.js";
 
 const router = Router();
@@ -50,7 +51,6 @@ router.get("/", async (req, res) => {
       return res.status(500).json({ error: "Could not load players." });
     }
     if (data.length === 0) {
-      // I have no schedule, so there's nothing to compare
       return res.json({ suggested, overlap, needsSchedule: true, players: [] });
     }
     mySchedule = data;
@@ -111,7 +111,6 @@ router.get("/", async (req, res) => {
 
   let list = [...players.values()];
 
-  // keep only players who share a slot with me
   if (overlap && list.length > 0) {
     const { data: slots, error: slotsError } = await supabase
       .from("availability")
@@ -119,12 +118,11 @@ router.get("/", async (req, res) => {
       .in(
         "username",
         list.map((p) => p.username),
-      ); // one query for everyone
+      );
     if (slotsError) {
       return res.status(500).json({ error: "Could not load players." });
     }
 
-    // group rows by player: { neelesh: [...], ... }
     const schedules = new Map();
     for (const row of slots) {
       if (!schedules.has(row.username)) schedules.set(row.username, []);
@@ -166,10 +164,20 @@ router.get("/:username", async (req, res) => {
     return res.status(404).json({ error: "Player not found." });
   }
 
+  const isMe = profile.username === req.username;
+  let friendship = null;
+  if (!isMe) {
+    try {
+      friendship = await findFriendship(req.username, profile.username);
+    } catch {
+      return res.status(500).json({ error: "Could not load this player." });
+    }
+  }
+
   res.json({
     username: profile.username,
     name: profile.name,
-    isMe: profile.username === req.username,
+    isMe,
     year: profile.year ?? null,
     major: profile.major ?? null,
     bio: profile.bio ?? null,
@@ -182,6 +190,7 @@ router.get("/:username", async (req, res) => {
       day,
       slot,
     })),
+    friendStatus: isMe ? null : friendStatus(friendship, req.username),
   });
 });
 

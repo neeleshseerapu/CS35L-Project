@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "./api.js";
+import FriendButton from "./FriendButton.jsx";
 import AvailabilityGrid from "./AvailabilityGrid.jsx";
 import { toKeySet } from "./availability.js";
 
@@ -44,6 +45,18 @@ export default function PlayerProfile() {
             {[player.year, player.major].filter(Boolean).join(" · ")}
           </p>
           {player.bio && <p>{player.bio}</p>}
+
+          {!player.isMe && (
+            <p className="profile-actions">
+              <FriendButton
+                username={player.username}
+                status={player.friendStatus}
+                onChange={(friendStatus) =>
+                  setPlayer({ ...player, friendStatus })
+                }
+              />
+            </p>
+          )}
 
           {!player.isMe && (
             <p className="profile-actions">
