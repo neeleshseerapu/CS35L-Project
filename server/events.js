@@ -6,7 +6,7 @@ const router = Router();
 const EVENT_COLUMNS = `
     id, creator, sport, skill_level, location, starts_at, player_limit, description,
     host:profiles!events_creator_fkey(name),
-    event_participants(username, joined_at, profiles(name))
+    event_participants(username, joined_at, profiles(name), confirmed)
 `;
 
 const INVALID_UUID = '22P02';
@@ -23,6 +23,10 @@ function joinOrder(row) {
 function serialize(row, username) {
     const participants = joinOrder(row);
     let waitlistPosition = Math.max(0, participants.findIndex((entry) => entry.username === username) + 1 - row.player_limit);
+    const confirmedNames = participants.filter((entry, index) => index < row.player_limit && (entry.confirmed === true || entry.username === row.creator)).map((entry) => ({
+        name: entry.profiles?.name ?? entry.username,
+        username: entry.username,
+    }));
     return {
         id: row.id,
         sport: row.sport,
@@ -43,6 +47,9 @@ function serialize(row, username) {
         waitlistPosition: waitlistPosition,
         isWaitlisted: waitlistPosition > 0,
         waitlistCount: Math.max(0, participants.length - row.player_limit),
+        confirmed: confirmedNames.some((entry) => entry.username === username),
+        confirmedCount: confirmedNames.length,
+        confirmedNames: confirmedNames,
     };
 }
 
@@ -230,6 +237,37 @@ router.delete('/:id/join', async (req, res) => {
         res.json(serialize(await findEvent(event.id), req.username));
     } catch {
         res.status(500).json({ error: 'Could not leave the event.' });
+    }
+});
+
+router.put('/:id/attendance', async (req, res) => {
+    try {
+        const event = await findEvent(req.params.id);
+
+        if (!event) {
+            return res.status(404).json({ error: 'Event not found.' });
+        }
+
+        const eventDetails = await serialize(event, req.username);
+
+        if (!isUpcoming(event)) {
+            return res.status(400).json({ error: 'This event has already started.' });
+        }
+        if (!event.event_participants.some((entry) => entry.username === req.username && !eventDetails.isWaitlisted)) {
+            return res.status(409).json({ error: 'You have not joined this event.' });
+        }
+
+        const { error } = await supabase
+            .from('event_participants')
+            .update({confirmed: true})
+            .eq('event_id', event.id)
+            .eq('username', req.username);
+
+        if (error) throw error;
+
+        res.json(serialize(await findEvent(event.id), req.username));
+    } catch {
+        res.status(500).json({ error: 'Could not confirm event attendance.' });   // change the message
     }
 });
 
