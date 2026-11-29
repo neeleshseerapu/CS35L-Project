@@ -29,7 +29,7 @@ export default function SignUp() {
             }
             
             setToken(data.token);
-            navigate('/profile');
+            navigate('/verify');
         }
         catch {
             setError('Could not reach the server.');
@@ -41,7 +41,7 @@ export default function SignUp() {
             <h1>Create an account</h1>
             <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
             <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
-            <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="email" placeholder="UCLA email" value={email} onChange={(e) => setEmail(e.target.value)} />
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <button type="submit">Create an account</button>
             {error && <p style={{ color: 'red' }}>{error}</p>}

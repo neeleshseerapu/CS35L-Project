@@ -64,6 +64,10 @@ export async function api(path, { method = "GET", body } = {}) {
     window.location.assign("/login");
   }
 
+  if (res.status === 403 && data.needsVerification) {
+    window.location.assign('/verify');
+  }
+
   if (!res.ok) {
     throw new Error(data.error || "Something went wrong.");
   }
