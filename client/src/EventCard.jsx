@@ -1,4 +1,4 @@
-export default function EventCard({ event, busy, onJoin, onLeave, showParticipants = false }) {
+export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, showParticipants = false }) {
     const spots = `${event.participants.length} / ${event.playerLimit} players`;
 
     return (
@@ -22,12 +22,36 @@ export default function EventCard({ event, busy, onJoin, onLeave, showParticipan
                 </p>
             )}
 
+            {event.isCreator && <p className="hint">{event.confirmedCount} / {event.participants.length} confirmed</p>}
+            {event.isCreator && (
+                <table className="attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th>Going</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {event.participants.map((participant) => (
+                            <tr key={participant.username}>
+                                <td>{participant.name}</td>
+                                <td>{event.confirmedNames.some((entry) => entry.username === participant.username) ? '✓' : '–'}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
             <div className="event-card-actions">
                 {event.isCreator && <span className="hint">Your event</span>}
                 {!event.isCreator && event.joined && (
-                    <button className="btn btn-secondary" disabled={busy} onClick={() => onLeave(event)}>
-                        Leave
-                    </button>
+                    <>
+                        <button className="btn" disabled={busy || event.confirmed} onClick={() => onConfirm(event)}>
+                            {event.confirmed ? 'Going ✓' : 'Going'}
+                        </button>
+                        <button className="btn btn-secondary" disabled={busy} onClick={() => onLeave(event)}>
+                            Can't Make It
+                        </button>
+                    </>
                 )}
                 {!event.isCreator && !event.joined && !event.isFull && (
                     <button className="btn" disabled={busy} onClick={() => onJoin(event)}>

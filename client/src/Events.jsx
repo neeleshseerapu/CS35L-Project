@@ -125,6 +125,18 @@ function Events() {
     setBusyId(null)
   }
 
+  async function confirmAttendance(event) {
+    setBusyId(event.id)
+    try {
+      await api(`/api/events/${event.id}/attendance`, { method: 'PUT' })
+      setActionError('')
+    } catch (err) {
+      setActionError(err.message)
+    }
+    setVersion(current => current + 1)
+    setBusyId(null)
+  }
+
   const hasFilters = Object.values(applied).some(Boolean)
 
   return (
@@ -258,6 +270,7 @@ function Events() {
           busy={busyId === event.id}
           onJoin={target => changeMembership(target, 'POST')}
           onLeave={target => changeMembership(target, 'DELETE')}
+          onConfirm={target => confirmAttendance(target)}
         />
       ))}
     </main>

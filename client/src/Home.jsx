@@ -41,6 +41,18 @@ export default function Home() {
         setBusyId(null);
     }
 
+    async function handleConfirm(event) {
+        setBusyId(event.id);
+        try {
+            await api(`/api/events/${event.id}/attendance`, { method: 'PUT' });
+            setActionError('');
+        } catch (err) {
+            setActionError(err.message);
+        }
+        setVersion((current) => current + 1);
+        setBusyId(null);
+    }
+
     return (
         <main className="page">
             <h1>Home</h1>
@@ -61,6 +73,7 @@ export default function Home() {
                     event={event}
                     busy={busyId === event.id}
                     onLeave={handleLeave}
+                    onConfirm={handleConfirm}
                     showParticipants
                 />
             ))}
