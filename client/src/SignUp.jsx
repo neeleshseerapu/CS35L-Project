@@ -29,7 +29,7 @@ export default function SignUp() {
             }
             
             setToken(data.token);
-            navigate('/profile');
+            navigate('/verify');
         }
         catch {
             setError('Could not reach the server.');
