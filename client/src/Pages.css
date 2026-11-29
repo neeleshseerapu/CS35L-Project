@@ -294,5 +294,13 @@ a.btn {
   font-size: 15px;
 }
 
+.map-container {
+  padding: 40px 20px;
+}
+
+.map-container h1 {
+  color: var(--text-h);
+}
+
 .friend-row { display: flex; justify-content: space-between; align-items: center; }
 .friend-actions { display: flex; gap: 8px; }

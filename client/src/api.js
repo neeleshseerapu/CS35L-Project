@@ -14,6 +14,18 @@ export const DAY_LABELS = {
   sun: "Sun",
 };
 export const SLOTS = ["08", "10", "12", "14", "16", "18", "20"];
+export const LOCATIONS = {
+    'John Wooden Center': [34.07165, -118.44541],
+    'Student Activities Center': [34.07152, -118.44409],
+    'Pauley Pavilion': [34.07049, -118.44679],
+    'Intramural Field': [34.07228, -118.44690],
+    'Drake Stadium': [34.07210, -118.44853],
+    'Spaulding Field': [34.06938, -118.44686],
+    'Wallis Annenberg Stadium': [34.07267, -118.44548],
+    'Los Angeles Tennis Center': [34.07013, -118.44844],
+    'Sunset Canyon Recreation Center': [34.07477, -118.45231],
+    'Hitch Basketball Courts': [34.07397, -118.45348],
+};
 
 export function getToken() {
   try {

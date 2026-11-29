@@ -12,6 +12,7 @@ import Messages from "./Messages.jsx";
 import Conversation from "./Conversation.jsx";
 import Friends from "./Friends.jsx";
 import Verify from "./Verify.jsx";
+import CampusMap from "./Map.jsx";
 
 // handles case where user is logged out vs when they are logged in
 function RootRedirect() {
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/players" element={<FindPlayers />} />
           <Route path="/players/:username" element={<PlayerProfile />} />
+          <Route path="/map" element={<CampusMap />} />
           <Route path="/events" element={<Events />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/friends" element={<Friends />} />
