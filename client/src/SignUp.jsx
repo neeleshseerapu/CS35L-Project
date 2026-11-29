@@ -1,7 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
-const API = 'http://localhost:3001';
-
+import { API, setToken } from './api.js';
 
 export default function SignUp() {
     const navigate = useNavigate();
@@ -29,8 +28,8 @@ export default function SignUp() {
                 return;
             }
             
-            localStorage.setItem('token', data.token);
-            navigate('/profile');
+            setToken(data.token);
+            navigate('/verify');
         }
         catch {
             setError('Could not reach the server.');
@@ -42,7 +41,7 @@ export default function SignUp() {
             <h1>Create an account</h1>
             <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
             <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
-            <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="email" placeholder="UCLA email" value={email} onChange={(e) => setEmail(e.target.value)} />
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <button type="submit">Create an account</button>
             {error && <p style={{ color: 'red' }}>{error}</p>}

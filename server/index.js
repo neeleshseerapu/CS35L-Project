@@ -1,24 +1,41 @@
 import "dotenv/config"; // loads keys from server/.env into process.env
 import express from "express";
 import cors from "cors";
-import { createClient } from "@supabase/supabase-js";
+import supabase from "./db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import currentUser from "./currentUser.js";
+import currentUser, { requireVerified } from "./currentUser.js";
 import playersRouter from "./players.js";
 import eventsRouter from "./events.js";
 import messagesRouter from "./messages.js";
 import profileRouter from "./profile.js";
 import friendsRouter from "./friends.js";
+import crypto from "crypto";
+import { sendVerificationCode } from "./email.js";
+
+
 const app = express();
 app.use(cors()); // lets the React app (localhost:5173) call this server
 app.use(express.json()); // lets us read JSON from req.body
 
-const supabaseAdmin = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SECRET_KEY,
-  { auth: { persistSession: false } },
-);
+// sends a verification code to the user's email and saves a hash of it in the database
+async function issueVerificationCode(username, email) {
+  const code = crypto.randomInt(0, 1000000).toString().padStart(6, "0");
+
+  const verification_code_hash = await bcrypt.hash(code, 10);
+  const verification_expires_at = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  const { error } = await supabase
+    .from("users")
+    .update({ verification_code_hash: verification_code_hash, verification_expires_at: verification_expires_at })
+    .eq("username", username);
+
+  if (error) {
+    throw new Error("Could not save verification code.");
+  }
+
+  await sendVerificationCode(email, code);
+}
 
 // SIGNUP: create the user's profile in supabase and send them a confirmation email
 app.post("/api/auth/signup", async (req, res) => {
@@ -39,8 +56,11 @@ app.post("/api/auth/signup", async (req, res) => {
     });
   }
 
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    return res.status(400).json({ error: "Please enter a valid email." });
+  if (!/^[^\s@]+@(g\.)?ucla\.edu$/.test(email)) {
+    return res
+      .status(400)
+      .json({ error: "Please use your @ucla.edu or @g.ucla.edu email."
+    });
   }
 
   if (password.length < 8) {
@@ -51,7 +71,7 @@ app.post("/api/auth/signup", async (req, res) => {
 
   const password_hash = await bcrypt.hash(password, 10);
 
-  const { error: userError } = await supabaseAdmin
+  const { error: userError } = await supabase
     .from("users")
     .insert({ username, email, password_hash });
 
@@ -65,21 +85,25 @@ app.post("/api/auth/signup", async (req, res) => {
     return res.status(500).json({ error: "Could not create account." });
   }
 
-  const { error: profileError } = await supabaseAdmin
+  const { error: profileError } = await supabase
     .from("profiles")
     .insert({ username, name });
 
   if (profileError) {
-    await supabaseAdmin.from("users").delete().eq("username", username); // ensuring that an error will not create a user without a profile
+    await supabase.from("users").delete().eq("username", username); // ensuring that an error will not create a user without a profile
     return res.status(500).json({ error: "Could not create profile." });
   }
 
-  const token = jwt.sign({ username }, process.env.JWT_SECRET, {
+  try {
+    await issueVerificationCode(username, email);
+  } catch (err) {
+    console.error("Verification email failed:", err.message);
+  }
+
+  const token = jwt.sign({ username, verified: false }, process.env.JWT_SECRET, {
     expiresIn: "1d",
   });
   res.status(200).json({ token, username });
-
-  //res.status(200).json({ message: "Confirmation email sent." });
 });
 
 // LOGIN: check email + password with Supabase
@@ -95,9 +119,9 @@ app.post("/api/auth/login", async (req, res) => {
 
   const column = login.includes("@") ? "email" : "username";
 
-  const { data: user } = await supabaseAdmin
+  const { data: user } = await supabase
     .from("users")
-    .select("username, password_hash")
+    .select("username, password_hash, email_verified")
     .eq(column, login)
     .maybeSingle();
 
@@ -110,15 +134,81 @@ app.post("/api/auth/login", async (req, res) => {
       .json({ error: "Incorrect username/email or password." });
   }
 
-  const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ username: user.username, verified: user.email_verified }, process.env.JWT_SECRET, {
     expiresIn: "1d",
   });
   res.status(200).json({ token, username: user.username });
 });
 
-app.use("/api/players", currentUser, playersRouter);
-app.use("/api/events", currentUser, eventsRouter);
-app.use("/api/messages", currentUser, messagesRouter);
-app.use("/api/profile", currentUser, profileRouter);
-app.use("/api/friends", currentUser, friendsRouter);
-app.listen(3001, () => console.log("Server running on http://localhost:3001"));
+// VERIFY: check the code and then verify the account
+app.post("/api/auth/verify", currentUser, async (req, res) => {
+  const code = req.body.code?.trim();
+  if (!code) {
+    return res.status(400).json({ error: "Please enter your code." });
+  }
+
+  const { data: user } = await supabase
+    .from("users")
+    .select("email_verified, verification_code_hash, verification_expires_at")
+    .eq("username", req.username)
+    .maybeSingle();
+  
+  if (!user) {
+    return res.status(404).json({ error: "Account not found." });
+  }
+
+  if (!user.email_verified) {
+    const expired = !user.verification_expires_at || new Date(user.verification_expires_at) < new Date();
+    if (expired) {
+      return res.status(400).json({ error: "That code has expired. Request a new one." });
+    }
+
+    const codeMatches = user.verification_code_hash && (await bcrypt.compare(code, user.verification_code_hash));
+    if (!codeMatches) {
+      return res.status(400).json({ error: "Incorrect code." });
+    }
+
+    const { error } = await supabase
+      .from("users")
+      .update({ email_verified: true, verification_code_hash: null, verification_expires_at: null })
+      .eq("username", req.username);
+    
+    if (error) {
+      return res.status(500).json({ error: "Could not verify your account." });
+    }
+  }
+  
+  const token = jwt.sign({ username: req.username, verified: true }, process.env.JWT_SECRET, { expiresIn: "1d" });
+  res.json({ token, username: req.username });
+});
+
+// RESEND: email a new code
+app.post("/api/auth/resend", currentUser, async (req, res) => {
+  const { data: user } = await supabase
+    .from("users")
+    .select("email, email_verified")
+    .eq("username", req.username)
+    .maybeSingle();
+
+  if (!user) {
+    return res.status(404).json({ error: "Account not found." });
+  }
+  if (user.email_verified) {
+    return res.status(400).json({ error: "Your email is already verified." });
+  }
+
+  try {
+    await issueVerificationCode(req.username, user.email);
+  } catch {
+    return res.status(500).json({ error: "Could not send a new code. Try again." });
+  }
+
+  res.json({ message: "New code sent." });
+});
+
+app.use('/api/players', currentUser, requireVerified, playersRouter);
+app.use('/api/events', currentUser, requireVerified, eventsRouter);
+app.use('/api/messages', currentUser, requireVerified, messagesRouter);
+app.use("/api/profile", currentUser, requireVerified, profileRouter);
+app.use("/api/friends", currentUser, requireVerified, friendsRouter);
+app.listen(3001, () => console.log('Server running on http://localhost:3001'));
