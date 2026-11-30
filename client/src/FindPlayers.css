@@ -1,0 +1,315 @@
+.find-players {
+  --bruin-blue: #2774ae;
+  --bruin-navy: #003b5c;
+  --bruin-gold: #ffd100;
+  --pass-red: #c0392b;
+}
+
+html:has(.find-players) {
+  overflow-x: hidden;
+}
+
+.find-players h2 {
+  margin-top: 24px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--bruin-blue);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--bruin-blue);
+  background-color: var(--bruin-blue);
+  color: white;
+  font-weight: 600;
+}
+
+.find-players-toolbar {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.view-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view-switch button {
+  padding: 6px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.view-switch button[aria-pressed='true'] {
+  background-color: var(--bruin-navy);
+  color: white;
+  font-weight: 600;
+}
+
+.chip:focus-visible,
+.view-switch button:focus-visible,
+.deck-card-top:focus-visible,
+.link-button:focus-visible {
+  outline: 3px solid var(--bruin-gold);
+  outline-offset: 2px;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--bruin-blue);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.deck-count {
+  align-self: stretch;
+  margin-bottom: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.deck-stack {
+  position: relative;
+  width: min(380px, 100%);
+  height: 440px;
+}
+
+.deck-card {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: left;
+}
+
+.deck-stack .deck-card {
+  position: absolute;
+  inset: 0;
+  width: auto;
+}
+
+.deck-card-next {
+  transform: translateY(14px) scale(0.95);
+  opacity: 0.7;
+}
+
+.deck-card-top {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
+}
+
+.deck-card-top:active {
+  cursor: grabbing;
+}
+
+.deck-card-pass {
+  transform: translateX(-140%) rotate(-18deg);
+  opacity: 0;
+}
+
+.deck-card-connect {
+  transform: translateX(140%) rotate(18deg);
+  opacity: 0;
+}
+
+.deck-card-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 150px;
+  padding: 20px 22px 18px;
+  border-bottom: 5px solid var(--bruin-gold);
+  background-color: var(--bruin-navy);
+  color: white;
+  box-sizing: border-box;
+}
+
+.deck-card-name {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+
+.deck-card-details {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.deck-card-flag {
+  align-self: flex-start;
+  margin-bottom: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--bruin-gold);
+  color: var(--bruin-navy);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.deck-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 18px 22px 20px;
+  overflow-y: auto;
+}
+
+.deck-card-sports {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-card-sports li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.deck-card-sport {
+  color: var(--text-h);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.deck-card-positions,
+.deck-card-slots {
+  font-size: 14px;
+}
+
+.deck-card-bio {
+  color: var(--text-h);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.deck-card-profile {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.deck-stamp {
+  position: absolute;
+  top: 22px;
+  z-index: 1;
+  padding: 4px 12px;
+  border: 3px solid;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 20px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.deck-stamp-pass {
+  right: 18px;
+  border-color: var(--pass-red);
+  color: var(--pass-red);
+  transform: rotate(10deg);
+}
+
+.deck-stamp-connect {
+  left: 18px;
+  border-color: var(--bruin-blue);
+  color: var(--bruin-blue);
+  transform: rotate(-10deg);
+}
+
+.deck-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.deck-actions .btn {
+  min-width: 130px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.deck-actions .deck-pass {
+  border-color: var(--pass-red);
+  color: var(--pass-red);
+}
+
+.deck-hint {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.deck-outcome {
+  gap: 10px;
+  padding: 32px 26px;
+  border-top: 5px solid var(--bruin-gold);
+}
+
+.deck-outcome h2 {
+  margin: 0;
+  color: var(--text-h);
+}
+
+.deck-outcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card-top {
+    transition: none;
+  }
+}

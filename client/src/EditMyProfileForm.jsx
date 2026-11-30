@@ -1,6 +1,12 @@
-import React from "react";
+import { SPORTS, SKILL_LEVELS } from "./api.js";
 
-const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
+function sportChoices(row, rows) {
+  const taken = rows
+    .filter((other) => other.id !== row.id)
+    .map((other) => other.sport);
+
+  return SPORTS.filter((sport) => !taken.includes(sport));
+}
 
 export default function EditMyProfileForm({
   draft,
@@ -21,11 +27,23 @@ export default function EditMyProfileForm({
       <h2>Sports</h2>
       {draft.sports.map((sport) => (
         <div key={sport.id}>
-          <input
-            placeholder="Sport (e.g. Soccer)"
+          <select
+            aria-label="Sport"
             value={sport.sport}
             onChange={(e) => updateSport(sport.id, "sport", e.target.value)}
-          />
+          >
+            <option value="">Select sport</option>
+            {sport.sport && !SPORTS.includes(sport.sport) && (
+              <option value={sport.sport}>
+                {sport.sport} (not in the list)
+              </option>
+            )}
+            {sportChoices(sport, draft.sports).map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
           <select
             value={sport.skill}
             onChange={(e) => updateSport(sport.id, "skill", e.target.value)}

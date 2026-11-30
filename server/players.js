@@ -36,7 +36,7 @@ router.get("/", async (req, res) => {
 
   let query = supabase
     .from("profile_sports")
-    .select("username, sport, skill, profiles(*)")
+    .select("username, sport, skill, positions, profiles(*)")
     .neq("username", req.username);
 
   let mine = [];
@@ -101,12 +101,16 @@ router.get("/", async (req, res) => {
         username: row.username,
         name: row.profiles?.name ?? row.username,
         year: row.profiles?.year ?? null,
+        major: row.profiles?.major ?? null,
+        bio: row.profiles?.bio ?? null,
         matches: [],
       });
     }
-    players
-      .get(row.username)
-      .matches.push({ sport: row.sport, skill: row.skill });
+    players.get(row.username).matches.push({
+      sport: row.sport,
+      skill: row.skill,
+      positions: row.positions ?? "",
+    });
   }
 
   let list = [...players.values()];
