@@ -59,3 +59,29 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
+/* Event cancellation styling */
+.event-card-actions .cancel-event-btn {
+  background-color: #b83232;
+  color: white;
+  border: none;
+}
+
+.event-card-actions .cancel-event-btn:hover:not(:disabled) {
+  background-color: #922626;
+}
+
+.tag-cancelled {
+  background-color: #7f1d1d;
+  color: #ffffff;
+}
+
+.cancelled-message {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.event-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

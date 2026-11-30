@@ -5,6 +5,7 @@ const router = Router();
 
 const EVENT_COLUMNS = `
     id, creator, sport, skill_level, location, starts_at, player_limit, description,
+    is_cancelled,
     host:profiles!events_creator_fkey(name),
     event_participants(username, joined_at, profiles(name), confirmed)
 `;
@@ -37,6 +38,7 @@ function serialize(row, username) {
         description: row.description,
         creatorUsername: row.creator,
         creatorName: row.host?.name ?? row.creator,
+        isCancelled: row.is_cancelled,
         participants: participants.filter((entry, index) => index < row.player_limit).map((entry) => ({
             username: entry.username,
             name: entry.profiles?.name ?? entry.username,
@@ -62,6 +64,39 @@ async function findEvent(id) {
 
     if (error && error.code !== INVALID_UUID) throw error;
     return data ?? null;
+}
+
+// Ensure only the organizer can modify an upcoming event.
+function validateEventOwner(event, username, res) {
+    if (!event) {
+        res.status(404).json({
+            error: 'Event not found.'
+        });
+        return false;
+    }
+
+    if (event.creator !== username) {
+        res.status(403).json({
+            error: 'Only the event organizer can modify this event.'
+        });
+        return false;
+    }
+
+    if (event.is_cancelled) {
+        res.status(409).json({
+            error: 'This event has already been canceled.'
+        });
+        return false;
+    }
+
+    if (!isUpcoming(event)) {
+        res.status(400).json({
+            error: 'This event has already started.'
+        });
+        return false;
+    }
+
+    return true;
 }
 
 const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
@@ -185,6 +220,12 @@ router.post('/:id/join', async (req, res) => {
         if (!event) {
             return res.status(404).json({ error: 'Event not found.' });
         }
+        // Canceled events cannot accept new participants.
+        if (event.is_cancelled) {
+            return res.status(409).json({
+                error: 'This event has been canceled.'
+            });
+        }
         if (!isUpcoming(event)) {
             return res.status(400).json({ error: 'This event has already started.' });
         }
@@ -248,6 +289,11 @@ router.put('/:id/attendance', async (req, res) => {
             return res.status(404).json({ error: 'Event not found.' });
         }
 
+        // Canceled events cannot accept new participants.
+        if (event.is_cancelled) {
+            return res.status(409).json({error: 'This event has been canceled.'});
+        }
+
         const eventDetails = await serialize(event, req.username);
 
         if (!isUpcoming(event)) {
@@ -268,6 +314,101 @@ router.put('/:id/attendance', async (req, res) => {
         res.json(serialize(await findEvent(event.id), req.username));
     } catch {
         res.status(500).json({ error: 'Could not confirm event attendance.' });   // change the message
+    }
+});
+
+// Update event details while preserving existing participants.
+router.patch('/:id', async (req, res) => {
+    try {
+        const event = await findEvent(req.params.id);
+
+        if (!validateEventOwner(event, req.username, res)) {
+            return;
+        }
+
+        const { location, startsAt, description } = req.body ?? {};
+        const start = new Date(startsAt);
+
+        if (typeof location !== 'string' || !location.trim()) {
+            return res.status(400).json({
+                error: 'Please select a valid location.'
+            });
+        }
+
+        if (!startsAt || isNaN(start) || start <= new Date()) {
+            return res.status(400).json({
+                error: 'Please choose a time in the future.'
+            });
+        }
+
+        if (typeof description !== 'string') {
+            return res.status(400).json({
+                error: 'Invalid event description.'
+            });
+        }
+
+        const { data, error } = await supabase
+            .from('events')
+            .update({
+                location: location.trim(),
+                starts_at: start.toISOString(),
+                description: description.trim()
+            })
+            .eq('id', event.id)
+            .eq('creator', req.username)
+            .eq('is_cancelled', false)
+            .gt('starts_at', new Date().toISOString())
+            .select('id')
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            return res.status(409).json({
+                error: 'This event can no longer be edited.'
+            });
+        }
+
+        res.json(serialize(await findEvent(event.id), req.username));
+    } catch {
+        res.status(500).json({
+            error: 'Could not update the event.'
+        });
+    }
+});
+
+// Cancel an event without deleting its participant history.
+router.patch('/:id/cancel', async (req, res) => {
+    try {
+        const event = await findEvent(req.params.id);
+
+        if (!validateEventOwner(event, req.username, res)) {
+            return;
+        }
+
+        const { data, error } = await supabase
+            .from('events')
+            .update({ is_cancelled: true })
+            .eq('id', event.id)
+            .eq('creator', req.username)
+            .eq('is_cancelled', false)
+            .gt('starts_at', new Date().toISOString())
+            .select('id')
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            return res.status(409).json({
+                error: 'This event can no longer be canceled.'
+            });
+        }
+
+        res.json(serialize(await findEvent(event.id), req.username));
+    } catch {
+        res.status(500).json({
+            error: 'Could not cancel the event.'
+        });
     }
 });
 

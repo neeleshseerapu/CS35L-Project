@@ -1,4 +1,4 @@
-export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, showParticipants = false }) {
+export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onEdit, onCancel, showParticipants = false }) {
     const spots = `${event.participants.length} / ${event.playerLimit} players`;
 
     return (
@@ -6,7 +6,12 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, sho
             <header className="event-card-header">
                 <span className="card-title">{event.sport}</span>
                 <span className="tag">{event.skillLevel}</span>
-                {event.isFull && <span className="tag tag-full">Full</span>}
+               {event.isFull && !event.isCancelled && (
+                    <span className="tag tag-full">Full</span>
+              )}
+               {event.isCancelled && (
+                     <span className="tag tag-cancelled">Canceled</span>
+               )}
             </header>
 
             <p className="card-meta">
@@ -42,33 +47,88 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, sho
                 </table>
             )}
             <div className="event-card-actions">
-                {event.isCreator && <span className="hint">Your event</span>}
-                {!event.isCreator && event.joined && (
+                {event.isCancelled ? (
+                     <span className="cancelled-message">
+                        This event has been canceled.
+                    </span>
+                ) : (
                     <>
-                        <button className="btn" disabled={busy || event.confirmed} onClick={() => onConfirm(event)}>
+                        {event.isCreator && (
+                            <span className="hint">Your event</span>
+                    )}
+
+                    {event.isCreator && onEdit && onCancel && (
+                        <>
+                            <button
+                                className="btn"
+                                disabled={busy}
+                                onClick={() => onEdit(event)}
+                            >
+                                Edit Event
+                            </button>
+
+                            <button
+                                className="btn cancel-event-btn"
+                                disabled={busy}
+                                onClick={() => onCancel(event)}
+                            >
+                                Cancel Event
+                            </button>
+                        </>
+                  )}
+
+                  {!event.isCreator && event.joined && (
+                      <>
+                         <button
+                            className="btn"
+                            disabled={busy || event.confirmed}
+                            onClick={() => onConfirm(event)}
+                         >
                             {event.confirmed ? 'Going ✓' : 'Going'}
-                        </button>
-                        <button className="btn btn-secondary" disabled={busy} onClick={() => onLeave(event)}>
+                         </button>
+
+                         <button
+                            className="btn btn-secondary"
+                            disabled={busy}
+                            onClick={() => onLeave(event)}
+                         >
                             Can't Make It
-                        </button>
+                         </button>
                     </>
                 )}
+
                 {!event.isCreator && !event.joined && !event.isFull && (
-                    <button className="btn" disabled={busy} onClick={() => onJoin(event)}>
-                        Join ({event.playerLimit - event.participants.length} spot{event.playerLimit - event.participants.length > 1 ? 's' : ''} left)
+                    <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => onJoin(event)}
+                    >
+                        Join ({event.playerLimit - event.participants.length} spots left)
                     </button>
                 )}
+
                 {!event.isCreator && !event.joined && event.isFull && !event.isWaitlisted && (
-                    <button className="btn" disabled={busy} onClick={() => onJoin(event)}>
+                    <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => onJoin(event)}
+                    >
                         Join Waitlist ({event.waitlistCount} waiting)
                     </button>
                 )}
+
                 {!event.isCreator && !event.joined && event.isFull && event.isWaitlisted && (
-                    <button className="btn" disabled={busy} onClick={() => onLeave(event)}>
+                    <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => onLeave(event)}
+                    >
                         Drop Waitlist (#{event.waitlistPosition} in line)
                     </button>
                 )}
-            </div>
+            </>
+        )}
+        </div>
         </article>
     );
 }
