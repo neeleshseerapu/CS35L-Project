@@ -1,0 +1,137 @@
+import { Router } from 'express';
+import supabase from './db.js';
+
+const router = Router();
+
+function serialize(row) {
+    return {
+        id: row.id,
+        type: row.type,
+        eventId: row.event_id,
+        body: row.body,
+        createdAt: row.created_at,
+        read: Boolean(row.read_at),
+    };
+}
+
+export async function notify(recipients, { type, eventId = null, body }) {
+    const usernames = [...new Set(recipients)];
+    if (usernames.length === 0) return;
+
+    try {
+        const { data: subscribed, error: profilesError } = await supabase
+            .from('profiles')
+            .select('username')
+            .in('username', usernames)
+            .eq('event_notifications', true);
+
+        if (profilesError) throw profilesError;
+        if (subscribed.length === 0) return;
+
+        const { error } = await supabase
+            .from('notifications')
+            .insert(subscribed.map(({ username }) => ({
+                recipient: username,
+                type,
+                event_id: eventId,
+                body,
+            })));
+
+        if (error) throw error;
+    } catch (err) {
+        console.error('Could not create notifications:', err.message);
+    }
+}
+
+router.get('/', async (req, res) => {
+    const { data, error } = await supabase
+        .from('notifications')
+        .select('id, type, event_id, body, created_at, read_at')
+        .eq('recipient', req.username)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not load your notifications.' });
+    }
+
+    res.json(data.map(serialize));
+});
+
+router.get('/unread-count', async (req, res) => {
+    const { count, error } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('recipient', req.username)
+        .is('read_at', null);
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not load your notifications.' });
+    }
+
+    res.json({ unreadCount: count });
+});
+
+router.post('/read', async (req, res) => {
+    const through = req.body?.through;
+
+    if (typeof through !== 'string' || isNaN(new Date(through))) {
+        return res.status(400).json({ error: 'Invalid notification time.' });
+    }
+
+    const { error } = await supabase
+        .from('notifications')
+        .update({ read_at: new Date().toISOString() })
+        .eq('recipient', req.username)
+        .is('read_at', null)
+        .lte('created_at', through);
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not mark your notifications as read.' });
+    }
+
+    res.json({ message: 'Marked as read.' });
+});
+
+router.get('/settings', async (req, res) => {
+    const { data, error } = await supabase
+        .from('profiles')
+        .select('event_notifications')
+        .eq('username', req.username)
+        .maybeSingle();
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not load your settings.' });
+    }
+    if (!data) {
+        return res.status(404).json({ error: 'Profile not found.' });
+    }
+
+    res.json({ eventNotifications: data.event_notifications });
+});
+
+router.put('/settings', async (req, res) => {
+    const eventNotifications = req.body?.eventNotifications;
+
+    if (typeof eventNotifications !== 'boolean') {
+        return res.status(400).json({ error: 'Invalid notification setting.' });
+    }
+
+    const { data, error } = await supabase
+        .from('profiles')
+        .update({ event_notifications: eventNotifications })
+        .eq('username', req.username)
+        .select('event_notifications')
+        .maybeSingle();
+
+    if (error) {
+        return res.status(500).json({ error: 'Could not save your settings.' });
+    }
+    if (!data) {
+        return res.status(404).json({ error: 'Profile not found.' });
+    }
+
+    res.json({ eventNotifications: data.event_notifications });
+});
+
+export default router;
