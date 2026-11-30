@@ -49,6 +49,13 @@ function Events() {
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
   const [version, setVersion] = useState(0)
+  const [editingEvent, setEditingEvent] = useState(null)
+  const [editForm, setEditForm] = useState({
+    location: '',
+    dateTime: '',
+    description: ''
+  })
+  const [editError, setEditError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -141,6 +148,89 @@ function Events() {
     setBusyId(null)
   }
 
+    // Open the edit form with the event's existing details.
+function startEditing(event) {
+  const start = new Date(event.startsAt)
+  const localStart = new Date(
+    start.getTime() - start.getTimezoneOffset() * 60000
+  ).toISOString().slice(0, 16)
+
+  setEditingEvent(event)
+  setEditForm({
+    location: event.location,
+    dateTime: localStart,
+    description: event.description ?? ''
+  })
+  setEditError('')
+  setShowForm(false)
+
+  // Scroll to the edit form so the organizer can see it.
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  })
+}
+
+  // Update the selected field in the edit form.
+  function handleEditChange(e) {
+    setEditForm(current => ({
+      ...current,
+      [e.target.name]: e.target.value
+   }))
+  }
+
+  // Save updated event details to the database.
+  async function handleEditSubmit(e) {
+    e.preventDefault()
+    setEditError('')
+    setBusyId(editingEvent.id)
+
+    try {
+      await api(`/api/events/${editingEvent.id}`, {
+        method: 'PATCH',
+        body: {
+          location: editForm.location,
+          startsAt: new Date(editForm.dateTime).toISOString(),
+          description: editForm.description
+        }
+      })
+
+      setEditingEvent(null)
+      setVersion(current => current + 1)
+    } catch (err) {
+      setEditError(err.message)
+    } finally {
+      setBusyId(null)
+   }
+  }
+  // Confirm cancellation before updating the database.
+  async function cancelEvent(event) {
+    const confirmed = window.confirm(
+      'Are you sure you want to cancel this event? This cannot be undone.'
+    )
+
+    if (!confirmed) return
+
+    setBusyId(event.id)
+    setActionError('')
+
+    try {
+      await api(`/api/events/${event.id}/cancel`, {
+      method: 'PATCH'
+      })
+
+      if (editingEvent?.id === event.id) {
+        setEditingEvent(null)
+      }
+
+      setVersion(current => current + 1)
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const hasFilters = Object.values(applied).some(Boolean)
 
   return (
@@ -225,7 +315,69 @@ function Events() {
           {formError && <p className="error">{formError}</p>}
         </form>
       )}
+      {editingEvent && (
+        <form className="event-form" onSubmit={handleEditSubmit}>
+          <h2>Edit {editingEvent.sport} Event</h2>
 
+          <label htmlFor="edit-location">Location</label>
+          <select
+            id="edit-location"
+            name="location"
+            value={editForm.location}
+            onChange={handleEditChange}
+            required
+          >
+            <option value="">Select Location</option>
+
+            {!Object.keys(LOCATIONS).includes(editForm.location)
+              && editForm.location && (
+                <option value={editForm.location}>
+                  {editForm.location}
+                </option>
+              )}
+
+            {Object.keys(LOCATIONS).map(location => (
+              <option key={location} value={location}>
+                {location}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor="edit-date">Date and Time</label>
+          <input
+            id="edit-date"
+            type="datetime-local"
+            name="dateTime"
+            value={editForm.dateTime}
+            min={localDateTimeNow()}
+            onChange={handleEditChange}
+            required
+          />
+
+          <label htmlFor="edit-description">Description</label>
+          <input
+            id="edit-description"
+            type="text"
+            name="description"
+            value={editForm.description}
+            onChange={handleEditChange}
+          />
+
+          <button type="submit" disabled={busyId !== null}>
+            Save Changes
+          </button>
+
+          <button
+            type="button"
+            disabled={busyId !== null}
+            onClick={() => setEditingEvent(null)}
+          >
+            Discard Changes
+          </button>
+
+          {editError && <p className="error">{editError}</p>}
+        </form>
+      )}
       <h2>Upcoming Events</h2>
 
       <form className="filter-bar" onSubmit={handleFilterSubmit}>
@@ -278,6 +430,8 @@ function Events() {
           onJoin={target => changeMembership(target, 'POST')}
           onLeave={target => changeMembership(target, 'DELETE')}
           onConfirm={target => confirmAttendance(target)}
+          onEdit={startEditing}
+          onCancel={cancelEvent}
         />
       ))}
     </main>
