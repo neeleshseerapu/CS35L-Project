@@ -1,5 +1,5 @@
 import { Router } from "express";
-import supabase from "./db.js";
+import supabase, { LOCATIONS } from "./db.js";
 import { isValidSlot, uniqueSlots } from "./availability.js";
 
 const router = Router();
@@ -101,5 +101,70 @@ router.put("/availability", async (req, res) => {
   }
 
   res.json({ availability: rows.map(({ day, slot }) => ({ day, slot })) });
+});
+// Retrieve the current user's favorite locations.
+router.get("/favorites", async (req, res) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("favorite_locations")
+    .eq("username", req.username)
+    .maybeSingle();
+
+  if (error) {
+    return res.status(500).json({
+      error: "Could not load favorite locations."
+    });
+  }
+
+  if (!data) {
+    return res.status(404).json({
+      error: "Profile not found."
+    });
+  }
+
+  res.json({
+    favorite_locations: data.favorite_locations
+  });
+});
+
+// Update the current user's favorite locations.
+router.put("/favorites", async (req, res) => {
+  const { favorite_locations } = req.body ?? {};
+
+  if (
+    !Array.isArray(favorite_locations) ||
+    !favorite_locations.every(location =>
+      LOCATIONS.includes(location)
+    )
+  ) {
+    return res.status(400).json({
+      error: "Invalid favorite locations."
+    });
+  }
+
+  const uniqueLocations = [...new Set(favorite_locations)];
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ favorite_locations: uniqueLocations })
+    .eq("username", req.username)
+    .select("favorite_locations")
+    .maybeSingle();
+
+  if (error) {
+    return res.status(500).json({
+      error: "Could not save favorite locations."
+    });
+  }
+
+  if (!data) {
+    return res.status(404).json({
+      error: "Profile not found."
+    });
+  }
+
+  res.json({
+    favorite_locations: data.favorite_locations
+  });
 });
 export default router;
