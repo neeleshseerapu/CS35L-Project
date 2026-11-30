@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api, SPORTS, SKILL_LEVELS } from './api.js'
+import { useSearchParams } from 'react-router-dom'
+import { api, SPORTS, SKILL_LEVELS, LOCATIONS } from './api.js'
 import EventCard from './EventCard.jsx'
 import './Events.css'
 
@@ -35,12 +36,15 @@ function toQuery(filters) {
 }
 
 function Events() {
+  const [searchParams] = useSearchParams()
+  const urlLocation = searchParams.get('location') ?? ''
+
   const [showForm, setShowForm] = useState(false)
   const [events, setEvents] = useState(null)
-  const [form, setForm] = useState(EMPTY_FORM)
+  const [form, setForm] = useState({ ...EMPTY_FORM, location: urlLocation })
   const [formError, setFormError] = useState('')
-  const [filters, setFilters] = useState(NO_FILTERS)
-  const [applied, setApplied] = useState(NO_FILTERS)
+  const [filters, setFilters] = useState({ ...NO_FILTERS, location: urlLocation })
+  const [applied, setApplied] = useState({ ...NO_FILTERS, location: urlLocation })
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
@@ -175,14 +179,17 @@ function Events() {
           </select>
 
           <label>Location</label>
-          <input
-            type="text"
-            name="location"
-            placeholder="e.g. Wooden Center"
-            value={form.location}
-            onChange={handleChange}
-            required
-          />
+          <select
+              name="location"
+              value={form.location}
+              onChange={handleChange}
+              required
+          >
+            <option value="">Select Location</option>
+            {Object.keys(LOCATIONS).map((location) => (
+                <option key={location}>{location}</option>
+            ))}
+          </select>
 
           <label>Date and Time</label>
           <input
