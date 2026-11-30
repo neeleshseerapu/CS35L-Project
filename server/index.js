@@ -8,6 +8,7 @@ import currentUser, { requireVerified } from "./currentUser.js";
 import playersRouter from "./players.js";
 import eventsRouter from "./events.js";
 import messagesRouter from "./messages.js";
+import locationsRouter from "./locations.js";
 import profileRouter from "./profile.js";
 import friendsRouter from "./friends.js";
 import notificationsRouter from "./notifications.js";
@@ -210,6 +211,7 @@ app.post("/api/auth/resend", currentUser, async (req, res) => {
 app.use('/api/players', currentUser, requireVerified, playersRouter);
 app.use('/api/events', currentUser, requireVerified, eventsRouter);
 app.use('/api/messages', currentUser, requireVerified, messagesRouter);
+app.use('/api/locations', currentUser, requireVerified, locationsRouter);
 app.use("/api/profile", currentUser, requireVerified, profileRouter);
 app.use("/api/friends", currentUser, requireVerified, friendsRouter);
 app.use("/api/notifications", currentUser, requireVerified, notificationsRouter);

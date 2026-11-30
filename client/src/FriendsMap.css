@@ -1,0 +1,30 @@
+.friends-map {
+  height: 460px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.friends-map-page h2 {
+  margin-top: 28px;
+}
+
+.share-row {
+  justify-content: space-between;
+}
+
+.share-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.share-who .card-title {
+  text-decoration: none;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
