@@ -85,3 +85,39 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Favorite locations filter styling */
+.favorite-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    margin: 16px 0;
+    border: 1px solid #30323b;
+    border-radius: 8px;
+}
+
+/* Keep the checkbox and label aligned. */
+.favorite-filter-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+/* Style the favorite locations checkbox. */
+.favorite-filter-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: #2774ae;
+    cursor: pointer;
+}
+
+/* Display the number of saved locations. */
+.favorite-filter-count {
+    color: #9ca3af;
+    font-size: 14px;
+    margin: 0;
+}

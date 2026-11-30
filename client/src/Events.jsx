@@ -56,6 +56,28 @@ function Events() {
     description: ''
   })
   const [editError, setEditError] = useState('')
+  // Store the user's saved favorite locations from Supabase.
+  const [favoriteLocations, setFavoriteLocations] = useState([])
+  // Track whether the user wants to see only favorite locations.
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  // Track whether favorite locations have finished loading.
+  const [favoritesLoading, setFavoritesLoading] = useState(true)
+  // Store any errors when retrieving favorite locations.
+  const [favoritesError, setFavoritesError] = useState('')
+
+  // Retrieve the logged-in user's favorite locations from Supabase.
+  useEffect(() => {
+      api('/api/profile/favorites')
+          .then(data => {
+              setFavoriteLocations(data.favorite_locations ?? [])
+          })
+          .catch(err => {
+              setFavoritesError(err.message)
+          })
+          .finally(() => {
+              setFavoritesLoading(false)
+          })
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -98,6 +120,8 @@ function Events() {
   function handleFilterClear() {
     setFilters(NO_FILTERS)
     setApplied(NO_FILTERS)
+    // Reset the favorite locations filter.
+    setFavoritesOnly(false)
   }
 
   async function handleSubmit(e) {
@@ -232,7 +256,15 @@ function startEditing(event) {
   }
 
   const hasFilters = Object.values(applied).some(Boolean)
-
+  // Filter events based on the user's saved favorite locations.
+  // Exclude canceled and past events when the filter is enabled.
+  const visibleEvents = favoritesOnly
+      ? events?.filter(event =>
+          favoriteLocations.includes(event.location) &&
+          !event.isCancelled &&
+          new Date(event.startsAt) > new Date()
+      )
+      : events
   return (
     <main className="events-page">
       <h1>UCLA Sports Events</h1>
@@ -412,17 +444,47 @@ function startEditing(event) {
         <button type="submit" className="btn">Filter</button>
         <button type="button" className="btn btn-secondary" onClick={handleFilterClear}>Clear</button>
       </form>
+      {/* Allow users to filter events by their favorite locations. */}
+      <div className="favorite-filter">
+          <label className="favorite-filter-label">
+              <input
+                  type="checkbox"
+                  checked={favoritesOnly}
+                  disabled={favoritesLoading || !!favoritesError}
+                  onChange={e => setFavoritesOnly(e.target.checked)}
+              />
 
+              <span>Favorite locations only</span>
+          </label>
+
+          {/* Display the number of saved favorite locations. */}
+          <p className="favorite-filter-count">
+              {favoriteLocations.length} saved location(s)
+          </p>
+
+          {/* Display an error if favorites cannot be retrieved. */}
+          {favoritesError && (
+              <p className="error">{favoritesError}</p>
+          )}
+      </div>
       {error && <p className="error">{error}</p>}
       {actionError && <p className="error">{actionError}</p>}
 
-      {events && events.length === 0 && (
-        <p className="empty">
-          {hasFilters ? 'No events match your filters.' : 'No events yet. Create the first one!'}
-        </p>
-      )}
+      {/* Display an appropriate message when no events match. */}
+      {visibleEvents && visibleEvents.length === 0 && (
+          <p className="empty">
+              {favoritesOnly
+                  ? favoriteLocations.length === 0
+                      ? 'You have no favorite locations yet. Visit the Map page to add some.'
+                      : 'No upcoming events match your favorite locations and selected filters.'
+                  : hasFilters
+                      ? 'No events match your filters.'
+                      : 'No events yet. Create the first one!'}
+    </p>
+)}
 
-      {events && events.map(event => (
+      {/* Display events that match the user's selected filters. */}
+      {visibleEvents && visibleEvents.map(event => (
         <EventCard
           key={event.id}
           event={event}
