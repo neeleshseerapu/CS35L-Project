@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { api, clearToken, getToken } from './api.js';
+import NotificationBell from './NotificationBell.jsx';
 import './Pages.css';
 
 export default function Layout() {
@@ -55,9 +56,11 @@ export default function Layout() {
                     <NavLink to="/messages">Messages</NavLink>
                     <NavLink to="/friends">Friends</NavLink>
                     <NavLink to="/profile">Profile</NavLink>
+                    <NavLink to="/settings">Settings</NavLink>
                 </div>
                 <div className="nav-user">
                     {me && <span>{me.name}</span>}
+                    <NotificationBell />
                     <button className="btn btn-secondary" onClick={handleLogout}>Log out</button>
                 </div>
             </nav>

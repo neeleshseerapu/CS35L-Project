@@ -10,6 +10,7 @@ import eventsRouter from "./events.js";
 import messagesRouter from "./messages.js";
 import profileRouter from "./profile.js";
 import friendsRouter from "./friends.js";
+import notificationsRouter from "./notifications.js";
 import crypto from "crypto";
 import { sendVerificationCode } from "./email.js";
 
@@ -211,4 +212,5 @@ app.use('/api/events', currentUser, requireVerified, eventsRouter);
 app.use('/api/messages', currentUser, requireVerified, messagesRouter);
 app.use("/api/profile", currentUser, requireVerified, profileRouter);
 app.use("/api/friends", currentUser, requireVerified, friendsRouter);
+app.use("/api/notifications", currentUser, requireVerified, notificationsRouter);
 app.listen(3001, () => console.log('Server running on http://localhost:3001'));
