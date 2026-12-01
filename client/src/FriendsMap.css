@@ -1,7 +1,7 @@
 .friends-map {
   height: 460px;
   margin: 16px 0;
-  border: 2px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--radius);
 }
 

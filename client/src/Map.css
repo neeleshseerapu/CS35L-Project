@@ -1,5 +1,5 @@
 .map-container .leaflet-container {
-  border: 2px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--radius);
 }
 
@@ -24,9 +24,10 @@
   justify-content: space-between;
   gap: 15px;
   padding: 16px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--hard);
 }
 
 .location-card h3 {

@@ -8,7 +8,7 @@
   gap: 8px;
   min-height: 100svh;
   padding: 32px 20px;
-  background: var(--blue);
+  background: var(--gold);
   overflow: hidden;
   text-align: center;
 }
@@ -25,7 +25,8 @@
   right: -120px;
   width: 420px;
   height: 420px;
-  background: var(--gold);
+  border: 3px solid var(--navy);
+  background: var(--blue);
 }
 
 .auth::after {
@@ -33,7 +34,7 @@
   left: -150px;
   width: 480px;
   height: 480px;
-  background: var(--blue-deep);
+  background: var(--navy);
 }
 
 .auth > * {
@@ -44,31 +45,36 @@
 .auth-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: white;
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
+  gap: 12px;
+  color: var(--navy);
+  font-family: var(--display);
+  font-size: clamp(44px, 9vw, 76px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .auth-brand .brand-mark {
-  width: 22px;
-  height: 22px;
-  border-color: white;
+  width: 30px;
+  height: 30px;
+  border-color: var(--navy);
+  background: var(--surface);
 }
 
 .auth-tagline {
-  margin-bottom: 16px;
-  color: white;
+  margin-bottom: 18px;
+  color: var(--navy);
+  font-size: 19px;
   font-weight: 700;
 }
 
 .auth-card {
   width: min(420px, 100%);
   padding: 28px 26px 30px;
-  border-radius: 24px;
+  border: 3px solid var(--navy);
+  border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: 8px 8px 0 var(--navy);
   text-align: left;
 }
 
@@ -79,8 +85,8 @@
 }
 
 .auth-card h1 {
-  margin-bottom: 6px;
-  font-size: 30px;
+  margin-bottom: 8px;
+  font-size: 34px;
 }
 
 .auth-card button {

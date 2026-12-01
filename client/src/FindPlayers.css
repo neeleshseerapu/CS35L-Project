@@ -23,7 +23,7 @@ html:has(.find-players) {
 
 .chip {
   padding: 6px 14px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--surface);
   color: var(--text-h);
@@ -38,10 +38,8 @@ html:has(.find-players) {
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--bruin-blue);
-  background-color: var(--bruin-blue);
-  color: white;
-  font-weight: 800;
+  background-color: var(--ink);
+  color: var(--surface);
 }
 
 .find-players-toolbar {
@@ -51,7 +49,7 @@ html:has(.find-players) {
 
 .view-switch {
   display: inline-flex;
-  border: 2px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: 12px;
   background: var(--surface);
   overflow: hidden;
@@ -115,8 +113,8 @@ html:has(.find-players) {
   display: flex;
   flex-direction: column;
   width: min(380px, 100%);
-  border: 2px solid var(--line);
-  border-radius: 22px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
   background: var(--bg);
   box-shadow: var(--shadow);
   box-sizing: border-box;
@@ -163,17 +161,18 @@ html:has(.find-players) {
   gap: 4px;
   min-height: 150px;
   padding: 20px 22px 18px;
-  border-bottom: 5px solid var(--bruin-gold);
-  background-color: var(--bruin-navy);
+  border-bottom: 6px solid var(--bruin-gold);
+  background: var(--bruin-blue);
   color: white;
   box-sizing: border-box;
 }
 
 .deck-card-name {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.5px;
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 
@@ -293,7 +292,8 @@ html:has(.find-players) {
 .deck-outcome {
   gap: 10px;
   padding: 32px 26px;
-  border-top: 5px solid var(--bruin-gold);
+  border-color: var(--bruin-gold);
+  background: var(--gold-soft);
 }
 
 .deck-outcome h2 {
