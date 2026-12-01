@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import EditMyProfileForm from "./EditMyProfileForm";
 import MyProfileView from "./MyProfileView";
 import { api, SPORTS } from "./api";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import ScheduleSection from "./ScheduleSection";
+import FavoriteLocations from "./FavoriteLocations";
 
 export default function MyProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -154,6 +155,7 @@ export default function MyProfilePage() {
     content = <>
       <MyProfileView profile={profile} onEdit={startEditing} />
       <ScheduleSection availability={availability} onSaved={setAvailability} />
+      <FavoriteLocations />
     </>;
   }
 
