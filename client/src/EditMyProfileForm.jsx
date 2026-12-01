@@ -94,6 +94,7 @@ export default function EditMyProfileForm({
             <br />
             <textarea
               rows={3}
+              maxLength={500}
               value={draft.bio}
               onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
             />

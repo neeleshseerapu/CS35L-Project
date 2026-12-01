@@ -4,6 +4,8 @@ import { isValidSlot, uniqueSlots } from "./availability.js";
 
 const router = Router();
 
+const MAX_BIO_LENGTH = 500;
+
 router.get("/", async (req, res) => {
   const { data: profile, error } = await supabase
     .from("profiles")
@@ -24,11 +26,20 @@ router.get("/", async (req, res) => {
 });
 
 router.put("/", async (req, res) => {
-  const { name, year, major, sports } = req.body;
+  const { name, year, major, bio, sports } = req.body;
+
+  if (bio != null && typeof bio !== "string") {
+    return res.status(400).json({ error: "Invalid bio." });
+  }
+  if (bio && bio.trim().length > MAX_BIO_LENGTH) {
+    return res.status(400).json({
+      error: `Your bio can be at most ${MAX_BIO_LENGTH} characters.`,
+    });
+  }
 
   const { error } = await supabase
     .from("profiles")
-    .update({ name, year, major })
+    .update({ name, year, major, bio: bio?.trim() })
     .eq("username", req.username);
 
   if (error) {

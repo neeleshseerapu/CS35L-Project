@@ -23,6 +23,7 @@ export default function MyProfilePage() {
           name: data.name,
           year: data.year ?? "",
           major: data.major ?? "",
+          bio: data.bio ?? "",
           sports: data.profile_sports.map((s, i) => ({
             id: i,
             sport: s.sport,
@@ -103,8 +104,9 @@ export default function MyProfilePage() {
     }
 
     try {
-      const result = await api("/api/profile", { method: "PUT", body: draft });
-      setProfile(draft);
+      const saved = { ...draft, bio: draft.bio.trim() };
+      const result = await api("/api/profile", { method: "PUT", body: saved });
+      setProfile(saved);
       setError("");
 
       if (!result.is_complete) {

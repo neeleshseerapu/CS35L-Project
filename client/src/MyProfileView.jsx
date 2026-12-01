@@ -7,10 +7,8 @@ export default function MyProfileView({ profile, onEdit }) {
       <p>
         <strong>{profile.name}</strong>
       </p>
-      <p>
-        {profile.year} · {profile.major}
-      </p>
-      <p>{profile.bio}</p>
+      <p>{[profile.year, profile.major].filter(Boolean).join(" · ")}</p>
+      {profile.bio && <p>{profile.bio}</p>}
 
       <h2>Sports</h2>
       {profile.sports.length === 0 && <p>No sports added yet.</p>}
