@@ -3,8 +3,39 @@
   border-radius: var(--radius);
 }
 
+.map-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.map-layout .leaflet-container {
+  flex: 1;
+}
+
+.map-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .locations-section {
-  margin-top: 30px;
+  margin-top: 28px;
+}
+
+.locations-section .btn {
+  margin-top: 14px;
+}
+
+.locations-section .favorites-count {
+  margin: 12px 0 8px;
 }
 
 .favorites-count {
@@ -74,4 +105,18 @@
 .favorite-star:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.favorite-pin { filter: hue-rotate(150deg); }
+
+.popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.popup-header .favorite-star {
+  font-size: 22px;
+  padding: 0;
 }
