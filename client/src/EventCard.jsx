@@ -1,11 +1,57 @@
+import { useState } from 'react'
+
 export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onEdit, onCancel, showParticipants = false }) {
     const spots = `${event.participants.length} / ${event.playerLimit} players`;
+    const spotsLeft = event.playerLimit - event.participants.length;
+    const warningSpotsLeft = Math.max(2, 0.1 * event.playerLimit)
+    const [now] = useState(Date.now)
+    const timeLeftTillEvent = ((new Date(event.startsAt)) - now) / (1000 * 60)
+    const daysLeft = Math.trunc(timeLeftTillEvent / 1440)
+    const hoursLeft = Math.trunc(timeLeftTillEvent / 60)
+    const minutesLeft = Math.trunc(timeLeftTillEvent)
+
+    const formatDate = (date) => {
+        return new Date(date).toISOString().replace(/-|:|\.\d\d\d/g, '');
+    };
+
+    function downloadCal(event) {
+        const start = new Date(event.startsAt);
+        const end = (new Date(start)).getTime() + 2 * 60 * 60 * 1000;
+
+        const icsContent = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'BEGIN:VEVENT',
+            'UID:' + event.id,
+            'DTSTAMP:' + formatDate(now),
+            'DTSTART:' + formatDate(start),
+            'DTEND:' + formatDate(end),
+            'SUMMARY:' + event.sport + ' pickup game',
+            'DESCRIPTION:' + (event.description ?? ''),
+            'LOCATION:' + event.location,
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ].join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = event.sport + '.ics';
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
 
     return (
         <article className="card event-card">
             <header className="event-card-header">
                 <span className="card-title">{event.sport}</span>
                 <span className="tag">{event.skillLevel}</span>
+                {spotsLeft > 0 && spotsLeft <= warningSpotsLeft && !event.isCancelled && (
+                    <span className="tag tag-almost-full">{spotsLeft} spot{spotsLeft > 1 ? 's' : ''} left!</span>
+                )}
                {event.isFull && !event.isCancelled && (
                     <span className="tag tag-full">Full</span>
               )}
@@ -17,6 +63,17 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
             <p className="card-meta">
                 {new Date(event.startsAt).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })}
             </p>
+            {!event.isCancelled && (
+                <p className="card-meta">
+                    {daysLeft >= 1
+                        ? 'Starts in ' + daysLeft + ' day' + (daysLeft > 1 ? 's' : '')
+                        : hoursLeft >= 1
+                            ? 'Starts in ' + hoursLeft + ' hour' + (hoursLeft > 1 ? 's' : '')
+                            : minutesLeft >= 1
+                                ? 'Starts in ' + minutesLeft + ' minute' + (minutesLeft > 1 ? 's' : '')
+                                : 'Starting now'}
+                </p>
+            )}
             <p className="card-meta">{event.location}</p>
             <p className="card-meta">Hosted by {event.isCreator ? 'you' : event.creatorName} · {spots}</p>
             {event.description && <p>{event.description}</p>}
@@ -125,6 +182,18 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                     >
                         Drop Waitlist (#{event.waitlistPosition} in line)
                     </button>
+                )}
+
+                {(event.isCreator || event.joined) && (
+                    <>
+                        <button
+                            className="btn"
+                            disabled={busy}
+                            onClick={() => downloadCal(event)}
+                        >
+                            Download Calendar Invite
+                        </button>
+                    </>
                 )}
             </>
         )}

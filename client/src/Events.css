@@ -76,6 +76,10 @@
   color: #ffffff;
 }
 
+.tag-almost-full {
+    color: #d32f2f;
+}
+
 .cancelled-message {
   color: #f87171;
   font-weight: 600;

@@ -433,13 +433,16 @@ function startEditing(event) {
         </label>
         <label>
           Location
-          <input
-            type="text"
-            name="location"
-            placeholder="Any location"
-            value={filters.location}
-            onChange={handleFilterChange}
-          />
+          <select
+              name="location"
+              value={filters.location}
+              onChange={handleFilterChange}
+          >
+            <option value="">Select Location</option>
+            {Object.keys(LOCATIONS).map((location) => (
+                <option key={location}>{location}</option>
+            ))}
+          </select>
         </label>
         <button type="submit" className="btn">Filter</button>
         <button type="button" className="btn btn-secondary" onClick={handleFilterClear}>Clear</button>
