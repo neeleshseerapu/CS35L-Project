@@ -51,6 +51,11 @@ export default function Friends() {
   return (
     <main className="page">
       <h1>Friends</h1>
+      <p className="profile-actions">
+        <Link className="btn" to="/friends/map">
+          Friends map
+        </Link>
+      </p>
       {error && <p className="error">{error}</p>}
       {!lists && !error && <p>Loading...</p>}
 

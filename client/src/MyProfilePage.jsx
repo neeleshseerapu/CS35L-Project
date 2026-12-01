@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import EditMyProfileForm from "./EditMyProfileForm";
 import MyProfileView from "./MyProfileView";
-import { api } from "./api";
+import { api, SPORTS } from "./api";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import ScheduleSection from "./ScheduleSection";
 
@@ -83,6 +83,9 @@ export default function MyProfilePage() {
       (sport) => sport.sport.trim() && !sport.skill,
     );
     const missingName = draft.sports.some((sport) => !sport.sport.trim());
+    const unlistedSport = draft.sports.some(
+      (sport) => sport.sport.trim() && !SPORTS.includes(sport.sport),
+    );
 
     if (missingSkill) {
       setError("Please select a skill level for every sport.");
@@ -90,8 +93,12 @@ export default function MyProfilePage() {
     }
     if (missingName) {
       setError(
-        "Please enter a name for every sport (or remove the empty row).",
+        "Please choose a sport for every row (or remove the empty row).",
       );
+      return;
+    }
+    if (unlistedSport) {
+      setError("Please choose every sport from the list.");
       return;
     }
 

@@ -1,5 +1,12 @@
 import { Router } from 'express';
 import supabase, { SPORTS, SKILL_LEVELS } from './db.js';
+import {
+    notifyJoined,
+    notifyLeft,
+    notifyPromoted,
+    notifyEdited,
+    notifyCancelled,
+} from './eventNotifications.js';
 
 const router = Router();
 
@@ -97,6 +104,17 @@ function validateEventOwner(event, username, res) {
     }
 
     return true;
+}
+
+async function announceLeave(event, username) {
+    if (event.is_cancelled) return;
+
+    const order = joinOrder(event);
+    const waitlisted = order.findIndex((entry) => entry.username === username) >= event.player_limit;
+    const promoted = waitlisted ? null : order[event.player_limit];
+
+    await notifyLeft(event, username, waitlisted);
+    if (promoted) await notifyPromoted(event, promoted.username);
 }
 
 const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
@@ -243,8 +261,11 @@ router.post('/:id/join', async (req, res) => {
         if (error) throw error;
 
         const updated = await findEvent(event.id);
+        const joined = serialize(updated, req.username);
 
-        res.json(serialize(updated, req.username));
+        await notifyJoined(updated, req.username, joined.isWaitlisted);
+
+        res.json(joined);
     } catch {
         res.status(500).json({ error: 'Could not join the event.' });
     }
@@ -274,6 +295,8 @@ router.delete('/:id/join', async (req, res) => {
             .eq('username', req.username);
 
         if (error) throw error;
+
+        await announceLeave(event, req.username);
 
         res.json(serialize(await findEvent(event.id), req.username));
     } catch {
@@ -369,7 +392,11 @@ router.patch('/:id', async (req, res) => {
             });
         }
 
-        res.json(serialize(await findEvent(event.id), req.username));
+        const updated = await findEvent(event.id);
+
+        await notifyEdited(event, updated);
+
+        res.json(serialize(updated, req.username));
     } catch {
         res.status(500).json({
             error: 'Could not update the event.'
@@ -403,6 +430,8 @@ router.patch('/:id/cancel', async (req, res) => {
                 error: 'This event can no longer be canceled.'
             });
         }
+
+        await notifyCancelled(event);
 
         res.json(serialize(await findEvent(event.id), req.username));
     } catch {

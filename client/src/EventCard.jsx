@@ -151,6 +151,7 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                          >
                             Can't Make It
                          </button>
+
                     </>
                 )}
 
