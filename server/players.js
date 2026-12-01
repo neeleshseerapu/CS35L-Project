@@ -156,7 +156,7 @@ router.get("/:username", async (req, res) => {
   const { data: profile, error } = await supabase
     .from("profiles")
     .select(
-      "*, profile_sports(sport, skill, positions), availability(day, slot)",
+      "*, profile_sports(sport, skill, positions), availability(day, slot), users(email_verified)",
     )
     .eq("username", req.params.username)
     .maybeSingle();
@@ -182,6 +182,7 @@ router.get("/:username", async (req, res) => {
     username: profile.username,
     name: profile.name,
     isMe,
+    verified: profile.users?.email_verified === true,
     year: profile.year ?? null,
     major: profile.major ?? null,
     bio: profile.bio ?? null,
