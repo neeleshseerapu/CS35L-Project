@@ -270,7 +270,7 @@ function startEditing(event) {
       <h1>UCLA Sports Events</h1>
       <p>Find games and connect with other Bruins!</p>
 
-      <button className="create-event-btn" onClick={() => setShowForm(!showForm)}>
+      <button className="btn btn-gold create-event-btn" onClick={() => setShowForm(!showForm)}>
         {showForm ? 'Cancel' : '+ Create Event'}
       </button>
 

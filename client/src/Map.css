@@ -1,69 +1,76 @@
-.locations-section {
-    margin-top: 30px;
-    padding-bottom: 30px;
+.map-container .leaflet-container {
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
 }
 
-.locations-section h2 {
-    margin-bottom: 8px;
+.locations-section {
+  margin-top: 30px;
 }
 
 .favorites-count {
-    color: #aaa;
-    font-size: 14px;
-    margin: 15px 0;
+  margin: 12px 0;
+  font-size: 14px;
 }
 
 .locations-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
 }
 
 .location-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 16px;
-    border: 1px solid #30323b;
-    border-radius: 10px;
-    background-color: #17181f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .location-card h3 {
-    font-size: 16px;
-    margin: 0 0 8px;
+  margin: 0 0 6px;
+  font-size: 16px;
 }
 
 .location-card a {
-    color: #60a5fa;
-    font-size: 14px;
-    text-decoration: none;
+  font-size: 14px;
+  text-decoration: none;
 }
 
 .location-card a:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .favorite-star {
-    background: transparent;
-    border: none;
-    color: #9ca3af;
-    font-size: 32px;
-    cursor: pointer;
-    padding: 5px;
-    transition: color 0.2s;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--blue-mid);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 100ms ease-out, color 100ms ease-out;
 }
 
-.favorite-star.active {
-    color: #facc15;
-}
-
+.favorite-star.active,
 .favorite-star:hover {
-    color: #facc15;
+  color: var(--gold);
+  -webkit-text-stroke: 1px var(--gold-deep);
+}
+
+.favorite-star:active:not(:disabled) {
+  transform: scale(1.25);
+}
+
+.favorite-star:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .favorite-star:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  opacity: 0.6;
+  cursor: not-allowed;
 }

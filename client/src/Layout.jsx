@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { api, clearToken, getToken } from './api.js';
 import NotificationBell from './NotificationBell.jsx';
 import './Pages.css';
@@ -48,6 +48,10 @@ export default function Layout() {
     return (
         <>
             <nav className="nav">
+                <Link className="brand" to="/home">
+                    <span className="brand-mark" aria-hidden="true" />
+                    Bruin Sports
+                </Link>
                 <div className="nav-links">
                     <NavLink to="/home">Home</NavLink>
                     <NavLink to="/players">Find Players</NavLink>

@@ -15,6 +15,7 @@ import FriendsMap from "./FriendsMap.jsx";
 import Verify from "./Verify.jsx";
 import CampusMap from "./Map.jsx";
 import Settings from "./Settings.jsx";
+import AuthLayout from "./AuthLayout.jsx";
 
 // handles case where user is logged out vs when they are logged in
 function RootRedirect() {
@@ -30,9 +31,11 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<RootRedirect />} />
-        <Route path="/login" element={<LoggedOutOnly><Login /></LoggedOutOnly>} />
-        <Route path="/signup" element={<LoggedOutOnly><SignUp /></LoggedOutOnly>} />
-        <Route path="/verify" element={<Verify />} />
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoggedOutOnly><Login /></LoggedOutOnly>} />
+          <Route path="/signup" element={<LoggedOutOnly><SignUp /></LoggedOutOnly>} />
+          <Route path="/verify" element={<Verify />} />
+        </Route>
         <Route element={<Layout />}>
           <Route path="/profile" element={<MyProfilePage />} />
           <Route path="/home" element={<Home />} />

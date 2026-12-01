@@ -26,7 +26,7 @@ export default function EditMyProfileForm({
 
       <h2>Sports</h2>
       {draft.sports.map((sport) => (
-        <div key={sport.id}>
+        <div className="sport-row" key={sport.id}>
           <select
             aria-label="Sport"
             value={sport.sport}
@@ -72,7 +72,7 @@ export default function EditMyProfileForm({
       </h2>
 
       {showDetails && (
-        <div>
+        <div className="profile-details">
           <label>
             Year{" "}
             <input
@@ -101,9 +101,11 @@ export default function EditMyProfileForm({
         </div>
       )}
 
-      {error && <p>{error}</p>}
-      <div>
-        <button onClick={async () => await onSave()}>Save</button>{" "}
+      {error && <p className="error">{error}</p>}
+      <div className="form-actions">
+        <button className="btn" onClick={async () => await onSave()}>
+          Save
+        </button>
         <button onClick={onCancel}>Cancel</button>
       </div>
     </div>

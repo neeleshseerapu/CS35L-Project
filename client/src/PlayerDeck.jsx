@@ -250,7 +250,7 @@ export default function PlayerDeck({ players, incoming }) {
                 <button type="button" className="btn btn-secondary deck-pass" disabled={busy} onClick={pass}>
                     Pass
                 </button>
-                <button type="button" className="btn" disabled={busy} onClick={connect}>
+                <button type="button" className="btn btn-gold" disabled={busy} onClick={connect}>
                     {askedYou ? 'Accept friend request' : 'Add friend'}
                 </button>
             </div>

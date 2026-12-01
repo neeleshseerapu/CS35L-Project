@@ -125,7 +125,13 @@ export default function MyProfilePage() {
     }
   }
 
-  if (!profile) return <p>{error || "Loading..."}</p>;
+  if (!profile) {
+    return (
+      <main className="page profile-page">
+        <p>{error || "Loading..."}</p>
+      </main>
+    );
+  }
 
   let content;
 
@@ -152,9 +158,9 @@ export default function MyProfilePage() {
   }
 
   return (
-    <>
+    <main className="page profile-page">
       {!isComplete && <p className="notice">Welcome! Add at least one sport to finish setting up your profile.</p>}
       {content}
-    </>
+    </main>
   );
 }

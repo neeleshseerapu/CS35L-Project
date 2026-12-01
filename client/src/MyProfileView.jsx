@@ -23,7 +23,9 @@ export default function MyProfileView({ profile, onEdit }) {
         ))}
       </ul>
 
-      <button onClick={onEdit}>Edit profile</button>
+      <button className="btn" onClick={onEdit}>
+        Edit profile
+      </button>
     </div>
   );
 }
