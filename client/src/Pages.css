@@ -665,3 +665,22 @@ main .deck-card h2 {
 .event-form {
   box-shadow: var(--hard);
 }
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 14px;
+  padding: 4px 12px 4px 9px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: white;
+  font: 700 14px/1.4 'Instrument Sans', system-ui, sans-serif;
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.verified-badge svg {
+  color: var(--gold);
+}
