@@ -46,15 +46,17 @@ export default function ScheduleSection({ availability, onSaved }) {
         <>
           <AvailabilityGrid selected={draft} onToggle={toggle} />
           {error && <p className="error">{error}</p>}
-          <button className="btn" onClick={handleSave} disabled={saving}>
-            {saving ? "Saving..." : "Save schedule"}
-          </button>{" "}
-          <button
-            className="btn btn-secondary"
-            onClick={() => setIsEditing(false)}
-          >
-            Cancel
-          </button>
+          <div className="form-actions">
+            <button className="btn" onClick={handleSave} disabled={saving}>
+              {saving ? "Saving..." : "Save schedule"}
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => setIsEditing(false)}
+            >
+              Cancel
+            </button>
+          </div>
         </>
       ) : (
         <>

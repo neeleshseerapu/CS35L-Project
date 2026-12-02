@@ -65,7 +65,8 @@ export default function Settings() {
                     </label>
                     <p className="hint">
                         Get notified when someone joins or leaves an event you host, and when an
-                        event you joined is edited or canceled.
+                        event you joined is edited or canceled. New messages and friend requests
+                        always notify you.
                     </p>
                     {saved && (
                         <p className="hint" role="status">

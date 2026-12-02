@@ -84,7 +84,7 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                 </p>
             )}
 
-            {event.isCreator && <p className="hint">{event.confirmedCount} / {event.participants.length} confirmed</p>}
+            {event.isCreator && <p className="hint">{event.confirmedCount} / {event.playerLimit} confirmed</p>}
             {event.isCreator && (
                 <table className="attendance-table">
                     <thead>
@@ -152,6 +152,13 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                             Can't Make It
                          </button>
 
+                         <button
+                            className="btn btn-secondary"
+                            disabled={busy}
+                            onClick={() => onLeave(event)}
+                         >
+                            Leave
+                         </button>
                     </>
                 )}
 
@@ -162,6 +169,12 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                         onClick={() => onJoin(event)}
                     >
                         Join ({event.playerLimit - event.participants.length} spots left)
+                    </button>
+                )}
+
+                {!event.isCreator && !event.joined && event.isFull && (
+                    <button className="btn" disabled title="This event is full">
+                        Join
                     </button>
                 )}
 

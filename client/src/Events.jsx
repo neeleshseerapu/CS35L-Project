@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { api, SPORTS, SKILL_LEVELS, LOCATIONS } from './api.js'
 import EventCard from './EventCard.jsx'
 import './Events.css'
@@ -14,6 +14,21 @@ const EMPTY_FORM = {
 }
 
 const NO_FILTERS = { sport: '', skill: '', date: '', location: '' }
+
+const EMPTY_EDIT_FORM = { location: '', dateTime: '', description: '' }
+
+function toEditForm(event) {
+  const start = new Date(event.startsAt)
+  const localStart = new Date(
+    start.getTime() - start.getTimezoneOffset() * 60000
+  ).toISOString().slice(0, 16)
+
+  return {
+    location: event.location,
+    dateTime: localStart,
+    description: event.description ?? ''
+  }
+}
 
 function localDateTimeNow() {
   const now = new Date()
@@ -38,8 +53,9 @@ function toQuery(filters) {
 function Events() {
   const [searchParams] = useSearchParams()
   const urlLocation = searchParams.get('location') ?? ''
+  const eventToEdit = useLocation().state?.editEvent ?? null
 
-  const [showForm, setShowForm] = useState(false)
+  const [showForm, setShowForm] = useState(searchParams.get('create') === '1')
   const [events, setEvents] = useState(null)
   const [form, setForm] = useState({ ...EMPTY_FORM, location: urlLocation })
   const [formError, setFormError] = useState('')
@@ -49,12 +65,8 @@ function Events() {
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
   const [version, setVersion] = useState(0)
-  const [editingEvent, setEditingEvent] = useState(null)
-  const [editForm, setEditForm] = useState({
-    location: '',
-    dateTime: '',
-    description: ''
-  })
+  const [editingEvent, setEditingEvent] = useState(eventToEdit)
+  const [editForm, setEditForm] = useState(eventToEdit ? toEditForm(eventToEdit) : EMPTY_EDIT_FORM)
   const [editError, setEditError] = useState('')
   // Store the user's saved favorite locations from Supabase.
   const [favoriteLocations, setFavoriteLocations] = useState([])
@@ -174,17 +186,8 @@ function Events() {
 
     // Open the edit form with the event's existing details.
 function startEditing(event) {
-  const start = new Date(event.startsAt)
-  const localStart = new Date(
-    start.getTime() - start.getTimezoneOffset() * 60000
-  ).toISOString().slice(0, 16)
-
   setEditingEvent(event)
-  setEditForm({
-    location: event.location,
-    dateTime: localStart,
-    description: event.description ?? ''
-  })
+  setEditForm(toEditForm(event))
   setEditError('')
   setShowForm(false)
 

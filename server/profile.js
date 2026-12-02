@@ -1,10 +1,57 @@
 import { Router } from "express";
-import supabase, { LOCATIONS } from "./db.js";
+import supabase, { LOCATIONS, SPORTS, SKILL_LEVELS } from "./db.js";
 import { isValidSlot, uniqueSlots } from "./availability.js";
 
 const router = Router();
 
 const MAX_BIO_LENGTH = 500;
+
+function findSportsProblem(sports) {
+  if (!Array.isArray(sports)) return "Invalid sports.";
+
+  const listed = new Set();
+  for (const entry of sports) {
+    if (!SPORTS.includes(entry?.sport)) {
+      return "Please choose every sport from the list.";
+    }
+    if (!SKILL_LEVELS.includes(entry.skill)) {
+      return "Please select a skill level for every sport.";
+    }
+    if (entry.positions != null && typeof entry.positions !== "string") {
+      return "Invalid positions.";
+    }
+    if (listed.has(entry.sport)) {
+      return "Each sport can only be listed once.";
+    }
+    listed.add(entry.sport);
+  }
+  return null;
+}
+
+async function replaceSports(username, sports) {
+  const rows = sports.map((entry) => ({
+    username,
+    sport: entry.sport,
+    skill: entry.skill,
+    positions: entry.positions ?? "",
+  }));
+
+  if (rows.length > 0) {
+    const { error } = await supabase
+      .from("profile_sports")
+      .upsert(rows, { onConflict: "username,sport" });
+    if (error) return error;
+  }
+
+  let removal = supabase.from("profile_sports").delete().eq("username", username);
+  if (rows.length > 0) {
+    const kept = rows.map((row) => `"${row.sport}"`).join(",");
+    removal = removal.not("sport", "in", `(${kept})`);
+  }
+
+  const { error } = await removal;
+  return error;
+}
 
 router.get("/", async (req, res) => {
   const { data: profile, error } = await supabase
@@ -26,7 +73,7 @@ router.get("/", async (req, res) => {
 });
 
 router.put("/", async (req, res) => {
-  const { name, year, major, bio, sports } = req.body;
+  const { name, year, major, bio, sports } = req.body ?? {};
 
   if (bio != null && typeof bio !== "string") {
     return res.status(400).json({ error: "Invalid bio." });
@@ -35,6 +82,13 @@ router.put("/", async (req, res) => {
     return res.status(400).json({
       error: `Your bio can be at most ${MAX_BIO_LENGTH} characters.`,
     });
+  }
+
+  if (sports != null) {
+    const sportsProblem = findSportsProblem(sports);
+    if (sportsProblem) {
+      return res.status(400).json({ error: sportsProblem });
+    }
   }
 
   const { error } = await supabase
@@ -46,23 +100,10 @@ router.put("/", async (req, res) => {
     return res.status(500).json({ error: "Could not save your profile." });
   }
 
-  if (sports) {
-    await supabase.from("profile_sports").delete().eq("username", req.username);
-
-    const rows = sports.map((s) => ({
-      username: req.username,
-      sport: s.sport,
-      skill: s.skill,
-      positions: s.positions,
-    }));
-
-    if (rows.length > 0) {
-      const { error: sportsError } = await supabase
-        .from("profile_sports")
-        .insert(rows);
-      if (sportsError) {
-        return res.status(500).json({ error: "Could not save your sports." });
-      }
+  if (sports != null) {
+    const sportsError = await replaceSports(req.username, sports);
+    if (sportsError) {
+      return res.status(500).json({ error: "Could not save your sports." });
     }
   }
 

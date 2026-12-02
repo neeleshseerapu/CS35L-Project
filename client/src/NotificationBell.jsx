@@ -4,6 +4,7 @@ import { api } from './api.js';
 
 const REFRESH_MS = 10000;
 const MAX_BADGE = 99;
+const PAGE_FOR_TYPE = { message: '/messages', friend_request: '/friends' };
 
 const formatTime = (value) =>
     new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -131,7 +132,15 @@ export default function NotificationBell() {
                                     className={`notification${notification.read ? '' : ' notification-unread'}`}
                                     key={notification.id}
                                 >
-                                    <p className="notification-body">{notification.body}</p>
+                                    <p className="notification-body">
+                                        {PAGE_FOR_TYPE[notification.type] ? (
+                                            <Link to={PAGE_FOR_TYPE[notification.type]} onClick={() => setOpen(false)}>
+                                                {notification.body}
+                                            </Link>
+                                        ) : (
+                                            notification.body
+                                        )}
+                                    </p>
                                     <span className="notification-time">
                                         {!notification.read && <span className="tag tag-unread">New</span>}
                                         {formatTime(notification.createdAt)}

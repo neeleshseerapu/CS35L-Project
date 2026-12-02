@@ -14,33 +14,50 @@ function serialize(row) {
     };
 }
 
-export async function notify(recipients, { type, eventId = null, body }) {
-    const usernames = [...new Set(recipients)];
+async function keepEventSubscribers(usernames) {
+    if (usernames.length === 0) return [];
+
+    const { data, error } = await supabase
+        .from('profiles')
+        .select('username')
+        .in('username', usernames)
+        .eq('event_notifications', true);
+
+    if (error) throw error;
+    return data.map(({ username }) => username);
+}
+
+async function insertNotifications(usernames, { type, eventId = null, body }) {
     if (usernames.length === 0) return;
 
+    const { error } = await supabase
+        .from('notifications')
+        .insert(usernames.map((username) => ({
+            recipient: username,
+            type,
+            event_id: eventId,
+            body,
+        })));
+
+    if (error) throw error;
+}
+
+async function deliver(recipients, details, { eventSettingApplies }) {
     try {
-        const { data: subscribed, error: profilesError } = await supabase
-            .from('profiles')
-            .select('username')
-            .in('username', usernames)
-            .eq('event_notifications', true);
-
-        if (profilesError) throw profilesError;
-        if (subscribed.length === 0) return;
-
-        const { error } = await supabase
-            .from('notifications')
-            .insert(subscribed.map(({ username }) => ({
-                recipient: username,
-                type,
-                event_id: eventId,
-                body,
-            })));
-
-        if (error) throw error;
+        let usernames = [...new Set(recipients)];
+        if (eventSettingApplies) usernames = await keepEventSubscribers(usernames);
+        await insertNotifications(usernames, details);
     } catch (err) {
         console.error('Could not create notifications:', err.message);
     }
+}
+
+export function notify(recipients, details) {
+    return deliver(recipients, details, { eventSettingApplies: false });
+}
+
+export function notifyAboutEvent(recipients, details) {
+    return deliver(recipients, details, { eventSettingApplies: true });
 }
 
 router.get('/', async (req, res) => {

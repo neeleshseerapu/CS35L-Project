@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { api, clearToken, getToken } from './api.js';
 import NotificationBell from './NotificationBell.jsx';
+import PageBoundary from './PageBoundary.jsx';
 import './Pages.css';
 
 export default function Layout() {
@@ -68,7 +69,9 @@ export default function Layout() {
                     <button className="btn btn-secondary" onClick={handleLogout}>Log out</button>
                 </div>
             </nav>
-            <Outlet context={{ refreshMe }} />
+            <PageBoundary resetKey={location.pathname}>
+                <Outlet context={{ refreshMe }} />
+            </PageBoundary>
         </>
     );
 }

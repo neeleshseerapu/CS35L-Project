@@ -12,6 +12,7 @@ export default function MyProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [isComplete, setIsComplete] = useState(true);
   const { refreshMe } = useOutletContext();
   const navigate = useNavigate();
@@ -104,6 +105,7 @@ export default function MyProfilePage() {
       return;
     }
 
+    setSaving(true);
     try {
       const saved = { ...draft, bio: draft.bio.trim() };
       const result = await api("/api/profile", { method: "PUT", body: saved });
@@ -125,46 +127,45 @@ export default function MyProfilePage() {
       }
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSaving(false);
     }
   }
 
   if (!profile) {
     return (
       <main className="page profile-page">
+        <h1>My Profile</h1>
         <p>{error || "Loading..."}</p>
       </main>
     );
   }
 
-  let content;
-
-  if (isEditing) {
-    content = (
-      <EditMyProfileForm
-        draft={draft}
-        setDraft={setDraft}
-        showDetails={showDetails}
-        setShowDetails={setShowDetails}
-        error={error}
-        updateSport={updateSport}
-        addSport={addSport}
-        removeSport={removeSport}
-        onSave={handleSave}
-        onCancel={cancelEditing}
-      />
-    );
-  } else {
-    content = <>
-      <MyProfileView profile={profile} onEdit={startEditing} />
-      <ScheduleSection availability={availability} onSaved={setAvailability} />
-      <FavoriteLocations />
-    </>;
-  }
-
   return (
     <main className="page profile-page">
+      <h1>My Profile</h1>
       {!isComplete && <p className="notice">Welcome! Add at least one sport to finish setting up your profile.</p>}
-      {content}
+      <section className="profile-section">
+        {isEditing ? (
+          <EditMyProfileForm
+            draft={draft}
+            setDraft={setDraft}
+            showDetails={showDetails}
+            setShowDetails={setShowDetails}
+            error={error}
+            saving={saving}
+            updateSport={updateSport}
+            addSport={addSport}
+            removeSport={removeSport}
+            onSave={handleSave}
+            onCancel={cancelEditing}
+          />
+        ) : (
+          <MyProfileView profile={profile} onEdit={startEditing} />
+        )}
+      </section>
+      <ScheduleSection availability={availability} onSaved={setAvailability} />
+      <FavoriteLocations />
     </main>
   );
 }

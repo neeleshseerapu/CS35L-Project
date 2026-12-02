@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from './api.js';
 
+const REFRESH_MS = 5000;
+
 const formatTime = (value) =>
     new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function Messages() {
     const [conversations, setConversations] = useState(null);
     const [error, setError] = useState('');
+    const [version, setVersion] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -26,6 +29,11 @@ export default function Messages() {
         return () => {
             cancelled = true;
         };
+    }, [version]);
+
+    useEffect(() => {
+        const timer = setInterval(() => setVersion((current) => current + 1), REFRESH_MS);
+        return () => clearInterval(timer);
     }, []);
 
     return (

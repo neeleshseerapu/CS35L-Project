@@ -14,6 +14,7 @@ export default function EditMyProfileForm({
   showDetails,
   setShowDetails,
   error,
+  saving,
   updateSport,
   addSport,
   removeSport,
@@ -22,8 +23,6 @@ export default function EditMyProfileForm({
 }) {
   return (
     <div>
-      <h1>Edit Profile</h1>
-
       <h2>Sports</h2>
       {draft.sports.map((sport) => (
         <div className="sport-row" key={sport.id}>
@@ -104,10 +103,12 @@ export default function EditMyProfileForm({
 
       {error && <p className="error">{error}</p>}
       <div className="form-actions">
-        <button className="btn" onClick={async () => await onSave()}>
-          Save
+        <button className="btn" onClick={onSave} disabled={saving}>
+          {saving ? "Saving..." : "Save profile"}
         </button>
-        <button onClick={onCancel}>Cancel</button>
+        <button className="btn btn-secondary" onClick={onCancel}>
+          Cancel
+        </button>
       </div>
     </div>
   );

@@ -26,6 +26,20 @@ export const LOCATIONS = {
     'Sunset Canyon Recreation Center': [34.07477, -118.45231],
     'Hitch Basketball Courts': [34.07397, -118.45348],
 };
+export const LOCATION_SPORTS = {
+    'John Wooden Center': ['Basketball', 'Volleyball'],
+    'Student Activities Center': ['Basketball', 'Volleyball'],
+    'Pauley Pavilion': ['Basketball', 'Volleyball'],
+    'Intramural Field': ['Soccer', 'Football'],
+    'Drake Stadium': ['Soccer', 'Football'],
+    'Spaulding Field': ['Football'],
+    'Wallis Annenberg Stadium': ['Soccer'],
+    'Los Angeles Tennis Center': ['Tennis'],
+    'Sunset Canyon Recreation Center': ['Tennis', 'Volleyball'],
+    'Hitch Basketball Courts': ['Basketball'],
+};
+
+export const locationPath = (name) => `/map/${encodeURIComponent(name)}`;
 
 export function getToken() {
   try {

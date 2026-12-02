@@ -215,7 +215,7 @@ main h2:has(> button)::before {
   margin-top: 20px;
 }
 
-.event-card .tag:not(.tag-full, .tag-cancelled) {
+.event-card .tag:not(.tag-full, .tag-cancelled, .tag-almost-full) {
   background: var(--gold);
 }
 
@@ -281,8 +281,10 @@ main h2:has(> button)::before {
   font-weight: 700;
 }
 
-.notice + div h1 {
-  margin-top: 20px;
+.profile-page .notice {
+  width: auto;
+  max-width: none;
+  margin: 0 0 20px;
 }
 
 .back-link {
@@ -499,6 +501,10 @@ main h2:has(> button)::before {
   overflow-wrap: anywhere;
 }
 
+.notification-body a {
+  color: inherit;
+}
+
 .notification-unread .notification-body {
   color: var(--text-h);
   font-weight: 800;
@@ -585,6 +591,11 @@ main h2:has(> button)::before {
 
 .schedule-section .btn {
   margin-top: 14px;
+}
+
+.schedule-section .form-actions .btn,
+.locations-section .form-actions .btn {
+  margin-top: 0;
 }
 
 .availability-grid {

@@ -55,12 +55,12 @@
   box-shadow: none;
 }
 
-.tag-cancelled {
+.tag.tag-cancelled {
   background-color: var(--red-deep);
   color: white;
 }
 
-.tag-almost-full {
+.tag.tag-almost-full {
   border-color: var(--red);
   background: var(--surface);
   color: var(--red);

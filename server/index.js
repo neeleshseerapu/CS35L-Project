@@ -14,11 +14,17 @@ import friendsRouter from "./friends.js";
 import notificationsRouter from "./notifications.js";
 import crypto from "crypto";
 import { sendVerificationCode } from "./email.js";
+import { createAttemptLimiter } from "./attemptLimiter.js";
 
 
 const app = express();
 app.use(cors()); // lets the React app (localhost:5173) call this server
 app.use(express.json()); // lets us read JSON from req.body
+
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const failedLogins = createAttemptLimiter({ maxAttempts: 10, windowMs: FIFTEEN_MINUTES });
+const wrongCodes = createAttemptLimiter({ maxAttempts: 5, windowMs: FIFTEEN_MINUTES });
+const codeResends = createAttemptLimiter({ maxAttempts: 5, windowMs: FIFTEEN_MINUTES });
 
 // sends a verification code to the user's email and saves a hash of it in the database
 async function issueVerificationCode(username, email) {
@@ -119,6 +125,13 @@ app.post("/api/auth/login", async (req, res) => {
       .json({ error: "Please enter your username or email and password." });
   }
 
+  const attemptKey = `${req.ip}|${login}`;
+  if (failedLogins.isBlocked(attemptKey)) {
+    return res
+      .status(429)
+      .json({ error: "Too many failed attempts. Try again in 15 minutes." });
+  }
+
   const column = login.includes("@") ? "email" : "username";
 
   const { data: user } = await supabase
@@ -131,10 +144,13 @@ app.post("/api/auth/login", async (req, res) => {
     user && (await bcrypt.compare(password, user.password_hash));
 
   if (!passwordMatches) {
+    failedLogins.record(attemptKey);
     return res
       .status(401)
       .json({ error: "Incorrect username/email or password." });
   }
+
+  failedLogins.clear(attemptKey);
 
   const token = jwt.sign({ username: user.username, verified: user.email_verified }, process.env.JWT_SECRET, {
     expiresIn: "1d",
@@ -160,6 +176,12 @@ app.post("/api/auth/verify", currentUser, async (req, res) => {
   }
 
   if (!user.email_verified) {
+    if (wrongCodes.isBlocked(req.username)) {
+      return res
+        .status(429)
+        .json({ error: "Too many incorrect codes. Try again in 15 minutes." });
+    }
+
     const expired = !user.verification_expires_at || new Date(user.verification_expires_at) < new Date();
     if (expired) {
       return res.status(400).json({ error: "That code has expired. Request a new one." });
@@ -167,8 +189,11 @@ app.post("/api/auth/verify", currentUser, async (req, res) => {
 
     const codeMatches = user.verification_code_hash && (await bcrypt.compare(code, user.verification_code_hash));
     if (!codeMatches) {
+      wrongCodes.record(req.username);
       return res.status(400).json({ error: "Incorrect code." });
     }
+
+    wrongCodes.clear(req.username);
 
     const { error } = await supabase
       .from("users")
@@ -198,6 +223,12 @@ app.post("/api/auth/resend", currentUser, async (req, res) => {
   if (user.email_verified) {
     return res.status(400).json({ error: "Your email is already verified." });
   }
+  if (codeResends.isBlocked(req.username)) {
+    return res
+      .status(429)
+      .json({ error: "Too many codes requested. Try again in 15 minutes." });
+  }
+  codeResends.record(req.username);
 
   try {
     await issueVerificationCode(req.username, user.email);

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import supabase from "./db.js";
+import { notifyFriendRequest } from "./socialNotifications.js";
 
 const router = Router();
 
@@ -96,6 +97,7 @@ router.post("/requests/:username", async (req, res) => {
       .status(500)
       .json({ error: "Could not send the friend request." });
   }
+  await notifyFriendRequest(req.username, other);
   res.status(201).json({ friendStatus: "request_sent" });
 });
 

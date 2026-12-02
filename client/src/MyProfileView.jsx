@@ -1,9 +1,6 @@
-import React from "react";
-
 export default function MyProfileView({ profile, onEdit }) {
   return (
     <div>
-      <h1>My Profile</h1>
       <p>
         <strong>{profile.name}</strong>
       </p>

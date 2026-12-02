@@ -1,4 +1,4 @@
-import { notify } from './notifications.js';
+import { notifyAboutEvent } from './notifications.js';
 
 const EVENT_TIME = new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
@@ -46,7 +46,7 @@ function listChanges(before, after) {
 export function notifyJoined(event, username, waitlisted) {
     const action = waitlisted ? 'joined the waitlist for' : 'joined';
 
-    return notify([event.creator], {
+    return notifyAboutEvent([event.creator], {
         type: 'event_joined',
         eventId: event.id,
         body: `${playerName(event, username)} ${action} your ${describe(event)}.`,
@@ -56,7 +56,7 @@ export function notifyJoined(event, username, waitlisted) {
 export function notifyLeft(event, username, waitlisted) {
     const action = waitlisted ? 'left the waitlist for' : 'left';
 
-    return notify([event.creator], {
+    return notifyAboutEvent([event.creator], {
         type: 'event_left',
         eventId: event.id,
         body: `${playerName(event, username)} ${action} your ${describe(event)}.`,
@@ -64,7 +64,7 @@ export function notifyLeft(event, username, waitlisted) {
 }
 
 export function notifyPromoted(event, username) {
-    return notify([username], {
+    return notifyAboutEvent([username], {
         type: 'waitlist_promoted',
         eventId: event.id,
         body: `A spot opened up, so you are off the waitlist and in the ${describe(event)}.`,
@@ -75,7 +75,7 @@ export function notifyEdited(before, after) {
     const changes = listChanges(before, after);
     if (changes.length === 0) return;
 
-    return notify(guests(before), {
+    return notifyAboutEvent(guests(before), {
         type: 'event_edited',
         eventId: before.id,
         body: `${hostName(before)} updated the ${describe(before)}. ${changes.join(' ')}`,
@@ -83,7 +83,7 @@ export function notifyEdited(before, after) {
 }
 
 export function notifyCancelled(event) {
-    return notify(guests(event), {
+    return notifyAboutEvent(guests(event), {
         type: 'event_cancelled',
         eventId: event.id,
         body: `${hostName(event)} canceled the ${describe(event)}.`,

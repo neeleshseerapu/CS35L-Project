@@ -1,9 +1,35 @@
 import { Router } from 'express';
 import supabase from './db.js';
+import { notifyMessage } from './socialNotifications.js';
 
 const router = Router();
 
 const MAX_LENGTH = 2000;
+const VIEWING_WINDOW_MS = 8000;
+
+const lastViewedAt = new Map();
+
+const viewKey = (viewer, other) => `${viewer}|${other}`;
+
+function markViewing(viewer, other) {
+    lastViewedAt.set(viewKey(viewer, other), Date.now());
+}
+
+function isViewing(viewer, other) {
+    const viewedAt = lastViewedAt.get(viewKey(viewer, other)) ?? 0;
+    return Date.now() - viewedAt < VIEWING_WINDOW_MS;
+}
+
+async function hasUnreadFrom(sender, recipient) {
+    const { count, error } = await supabase
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('sender', sender)
+        .eq('recipient', recipient)
+        .is('read_at', null);
+
+    return !error && count > 0;
+}
 
 const newestFirst = (a, b) =>
     new Date(b.created_at) - new Date(a.created_at) || b.id.localeCompare(a.id);
@@ -109,6 +135,8 @@ router.get('/:username', async (req, res) => {
             if (readError) throw readError;
         }
 
+        markViewing(req.username, other.username);
+
         res.json({
             player: other,
             messages: data.reverse().map((row) => serialize(row, req.username)),
@@ -132,6 +160,8 @@ router.post('/:username', async (req, res) => {
         const other = await findOtherPlayer(req, res);
         if (!other) return;
 
+        const alreadyWaiting = await hasUnreadFrom(req.username, other.username);
+
         const { data, error } = await supabase
             .from('messages')
             .insert({ sender: req.username, recipient: other.username, body })
@@ -139,6 +169,10 @@ router.post('/:username', async (req, res) => {
             .single();
 
         if (error) throw error;
+
+        if (!alreadyWaiting && !isViewing(other.username, req.username)) {
+            await notifyMessage(req.username, other.username);
+        }
 
         res.status(201).json(serialize(data, req.username));
     } catch {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from './api.js';
 import EventCard from './EventCard.jsx';
 
 export default function Home() {
+    const navigate = useNavigate();
     const [events, setEvents] = useState(null);
     const [error, setError] = useState('');
     const [busyId, setBusyId] = useState(null);
@@ -53,6 +54,27 @@ export default function Home() {
         setBusyId(null);
     }
 
+    function handleEdit(event) {
+        navigate('/events', { state: { editEvent: event } });
+    }
+
+    async function handleCancel(event) {
+        const confirmed = window.confirm(
+            'Are you sure you want to cancel this event? This cannot be undone.'
+        );
+        if (!confirmed) return;
+
+        setBusyId(event.id);
+        try {
+            await api(`/api/events/${event.id}/cancel`, { method: 'PATCH' });
+            setActionError('');
+        } catch (err) {
+            setActionError(err.message);
+        }
+        setVersion((current) => current + 1);
+        setBusyId(null);
+    }
+
     return (
         <main className="page">
             <h1>Home</h1>
@@ -74,6 +96,8 @@ export default function Home() {
                     busy={busyId === event.id}
                     onLeave={handleLeave}
                     onConfirm={handleConfirm}
+                    onEdit={handleEdit}
+                    onCancel={handleCancel}
                     showParticipants
                 />
             ))}

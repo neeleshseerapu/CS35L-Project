@@ -5,6 +5,7 @@ import './Map.css'
 
 export default function FavoriteLocations() {
     const [favorites, setFavorites] = useState([])
+    const [draft, setDraft] = useState([])
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
@@ -20,26 +21,39 @@ export default function FavoriteLocations() {
             .finally(() => setLoading(false))
     }, [])
 
-    // Add or remove a favorite location.
-    async function toggleFavorite(location) {
-        if (saving || loading) return
+    function startEditing() {
+        setDraft(favorites)
+        setError('')
+        setIsEditing(true)
+    }
 
+    function cancelEditing() {
+        setError('')
+        setIsEditing(false)
+    }
+
+    function toggleFavorite(location) {
+        setDraft(current =>
+            current.includes(location)
+                ? current.filter(name => name !== location)
+                : [...current, location]
+        )
+    }
+
+    async function handleSave() {
         setSaving(true)
         setError('')
-
-        const updatedFavorites = favorites.includes(location)
-            ? favorites.filter(name => name !== location)
-            : [...favorites, location]
 
         try {
             const data = await api('/api/profile/favorites', {
                 method: 'PUT',
                 body: {
-                    favorite_locations: updatedFavorites
+                    favorite_locations: draft
                 }
             })
 
             setFavorites(data.favorite_locations ?? [])
+            setIsEditing(false)
         } catch (err) {
             setError(err.message)
         } finally {
@@ -70,7 +84,7 @@ export default function FavoriteLocations() {
                             </ul>
                         </>
                     )}
-                    <button className="btn" onClick={() => setIsEditing(true)}>
+                    <button className="btn" onClick={startEditing} disabled={loading}>
                         Edit favorites
                     </button>
                 </>
@@ -85,7 +99,7 @@ export default function FavoriteLocations() {
                     ) : (
                         <div className="locations-list">
                             {Object.keys(LOCATIONS).map(name => {
-                                const isFavorite = favorites.includes(name)
+                                const isFavorite = draft.includes(name)
 
                                 return (
                                     <div className="location-card" key={name}>
@@ -118,7 +132,14 @@ export default function FavoriteLocations() {
                             })}
                         </div>
                     )}
-                    <button className="btn" onClick={() => setIsEditing(false)}>Done</button>
+                    <div className="form-actions">
+                        <button className="btn" onClick={handleSave} disabled={saving}>
+                            {saving ? 'Saving...' : 'Save favorites'}
+                        </button>
+                        <button className="btn btn-secondary" onClick={cancelEditing}>
+                            Cancel
+                        </button>
+                    </div>
                 </>
             )}
         </section>

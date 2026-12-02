@@ -3,18 +3,25 @@ import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Link } from 'react-router-dom'
-import { api, LOCATIONS } from './api.js'
+import { api, LOCATIONS, LOCATION_SPORTS, locationPath } from './api.js'
 import './Map.css'
 
 export default function CampusMap() {
     const [events, setEvents] = useState([])
     const [favorites, setFavorites] = useState([])
+    const [error, setError] = useState('')
     const defaultIcon = new L.Icon.Default();
     const redFavoriteIcon = new L.Icon.Default({ className: 'favorite-pin' });
 
-    useEffect(() => {api('/api/events').then(data => setEvents(data))}, [])
     useEffect(() => {
-        api('/api/profile/favorites').then(data => setFavorites(data.favorite_locations ?? []))
+        api('/api/events')
+            .then(data => setEvents(data))
+            .catch(err => setError(err.message))
+    }, [])
+    useEffect(() => {
+        api('/api/profile/favorites')
+            .then(data => setFavorites(data.favorite_locations ?? []))
+            .catch(err => setError(err.message))
     }, [])
 
     // Add or remove a favorite location.
@@ -33,8 +40,9 @@ export default function CampusMap() {
             })
 
             setFavorites(data.favorite_locations ?? [])
-        } catch {
-            // ignore errors
+            setError('')
+        } catch (err) {
+            setError(err.message)
         }
     }
 
@@ -44,6 +52,7 @@ export default function CampusMap() {
             <dl>
                 <dt>Click a pin to see upcoming games and star your favorite spots.</dt>
             </dl>
+            {error && <p className="error">{error}</p>}
             <div className="map-layout">
                 <MapContainer
                     center={[34.0722, -118.4470]}
@@ -79,9 +88,15 @@ export default function CampusMap() {
                                             {isFavorite ? '★' : '☆'}
                                         </button>
                                     </div>
+                                    <div className="popup-sports">
+                                        {LOCATION_SPORTS[name].map((sport) => (
+                                            <span className="tag" key={sport}>{sport}</span>
+                                        ))}
+                                    </div>
                                     {count > 0 && <span>{count} upcoming event{count > 1 ? 's' : ''}</span>}
                                     {count === 0 && <span>No upcoming events at this location</span>}
-                                    {count > 0 && <><br /><Link to={`/events?location=${encodeURIComponent(name)}`}>View events</Link></>}
+                                    <br />
+                                    <Link to={locationPath(name)}>View location</Link>
                                 </Popup>
                             </Marker>
                     )})}

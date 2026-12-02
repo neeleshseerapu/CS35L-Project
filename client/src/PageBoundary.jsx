@@ -1,0 +1,35 @@
+import { Component } from 'react';
+
+export default class PageBoundary extends Component {
+    state = { failed: false };
+
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+
+    componentDidCatch(error) {
+        console.error('A page failed to render:', error);
+    }
+
+    componentDidUpdate(previous) {
+        if (this.state.failed && previous.resetKey !== this.props.resetKey) {
+            this.setState({ failed: false });
+        }
+    }
+
+    render() {
+        if (!this.state.failed) return this.props.children;
+
+        return (
+            <main className="page">
+                <h1>This page did not load</h1>
+                <p className="empty">Something went wrong while showing this page.</p>
+                <p className="profile-actions">
+                    <button className="btn" onClick={() => window.location.reload()}>
+                        Reload the page
+                    </button>
+                </p>
+            </main>
+        );
+    }
+}
