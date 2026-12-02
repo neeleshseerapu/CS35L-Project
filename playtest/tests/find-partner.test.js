@@ -3,6 +3,7 @@ import { createUser, deleteUsers, logIn } from '../helpers.js';
 
 let users = [];
 
+// deletes any users created during testing
 test.afterEach(async () => {
     await deleteUsers(users);
     users = [];
