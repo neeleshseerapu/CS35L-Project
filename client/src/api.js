@@ -83,19 +83,23 @@ export async function api(path, { method = "GET", body } = {}) {
     throw new Error("Could not reach the server. Is it running?");
   }
 
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json().catch(() => null);
 
   if (res.status === 401) {
     clearToken();
     window.location.assign("/login");
   }
 
-  if (res.status === 403 && data.needsVerification) {
+  if (res.status === 403 && data?.needsVerification) {
     window.location.assign('/verify');
   }
 
   if (!res.ok) {
-    throw new Error(data.error || "Something went wrong.");
+    throw new Error(data?.error || "Something went wrong.");
+  }
+
+  if (data === null) {
+    throw new Error("Could not read the server's reply. Is the API server the one running on port 3001?");
   }
 
   return data;
