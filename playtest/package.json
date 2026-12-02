@@ -1,0 +1,20 @@
+{
+  "name": "playtest",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10"
+  }
+}
