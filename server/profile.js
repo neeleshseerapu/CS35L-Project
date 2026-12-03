@@ -5,6 +5,27 @@ import { isValidSlot, uniqueSlots } from "./availability.js";
 const router = Router();
 
 const MAX_BIO_LENGTH = 500;
+const MAX_NAME_LENGTH = 50;
+const MAX_DETAIL_LENGTH = 100;
+
+function findDetailsProblem({ name, year, major }) {
+  if (name != null && (typeof name !== "string" || !name.trim())) {
+    return "Please enter your name.";
+  }
+  if (name && name.trim().length > MAX_NAME_LENGTH) {
+    return `Your name can be at most ${MAX_NAME_LENGTH} characters.`;
+  }
+
+  for (const [label, value] of [["Year", year], ["Major", major]]) {
+    if (value != null && typeof value !== "string") {
+      return `Invalid ${label.toLowerCase()}.`;
+    }
+    if (value && value.trim().length > MAX_DETAIL_LENGTH) {
+      return `${label} can be at most ${MAX_DETAIL_LENGTH} characters.`;
+    }
+  }
+  return null;
+}
 
 function findSportsProblem(sports) {
   if (!Array.isArray(sports)) return "Invalid sports.";
@@ -20,6 +41,9 @@ function findSportsProblem(sports) {
     if (entry.positions != null && typeof entry.positions !== "string") {
       return "Invalid positions.";
     }
+    if (entry.positions && entry.positions.trim().length > MAX_DETAIL_LENGTH) {
+      return `Positions can be at most ${MAX_DETAIL_LENGTH} characters.`;
+    }
     if (listed.has(entry.sport)) {
       return "Each sport can only be listed once.";
     }
@@ -33,7 +57,7 @@ async function replaceSports(username, sports) {
     username,
     sport: entry.sport,
     skill: entry.skill,
-    positions: entry.positions ?? "",
+    positions: entry.positions?.trim() ?? "",
   }));
 
   if (rows.length > 0) {
@@ -75,6 +99,11 @@ router.get("/", async (req, res) => {
 router.put("/", async (req, res) => {
   const { name, year, major, bio, sports } = req.body ?? {};
 
+  const detailsProblem = findDetailsProblem({ name, year, major });
+  if (detailsProblem) {
+    return res.status(400).json({ error: detailsProblem });
+  }
+
   if (bio != null && typeof bio !== "string") {
     return res.status(400).json({ error: "Invalid bio." });
   }
@@ -93,7 +122,12 @@ router.put("/", async (req, res) => {
 
   const { error } = await supabase
     .from("profiles")
-    .update({ name, year, major, bio: bio?.trim() })
+    .update({
+      name: name?.trim(),
+      year: year?.trim(),
+      major: major?.trim(),
+      bio: bio?.trim(),
+    })
     .eq("username", req.username);
 
   if (error) {

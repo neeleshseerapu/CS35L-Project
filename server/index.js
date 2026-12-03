@@ -22,6 +22,10 @@ app.use(cors()); // lets the React app (localhost:5173) call this server
 app.use(express.json()); // lets us read JSON from req.body
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const MAX_NAME_LENGTH = 50;
+
+const trimmedText = (value) => (typeof value === "string" ? value.trim() : "");
+const rawText = (value) => (typeof value === "string" ? value : "");
 const failedLogins = createAttemptLimiter({ maxAttempts: 10, windowMs: FIFTEEN_MINUTES });
 const wrongCodes = createAttemptLimiter({ maxAttempts: 5, windowMs: FIFTEEN_MINUTES });
 const codeResends = createAttemptLimiter({ maxAttempts: 5, windowMs: FIFTEEN_MINUTES });
@@ -47,14 +51,19 @@ async function issueVerificationCode(username, email) {
 
 // SIGNUP: create the user's profile in supabase and send them a confirmation email
 app.post("/api/auth/signup", async (req, res) => {
-  const { name, password } = req.body;
-  let { username, email } = req.body;
-
-  username = username?.trim().toLowerCase();
-  email = email?.trim().toLowerCase();
+  const name = trimmedText(req.body?.name);
+  const username = trimmedText(req.body?.username).toLowerCase();
+  const email = trimmedText(req.body?.email).toLowerCase();
+  const password = rawText(req.body?.password);
 
   if (!name || !username || !email || !password) {
     return res.status(400).json({ error: "Please fill out all fields." });
+  }
+
+  if (name.length > MAX_NAME_LENGTH) {
+    return res.status(400).json({
+      error: `Your name can be at most ${MAX_NAME_LENGTH} characters.`,
+    });
   }
 
   // Regex!
@@ -116,8 +125,8 @@ app.post("/api/auth/signup", async (req, res) => {
 
 // LOGIN: check email + password with Supabase
 app.post("/api/auth/login", async (req, res) => {
-  const { password } = req.body;
-  const login = req.body.login?.trim().toLowerCase();
+  const password = rawText(req.body?.password);
+  const login = trimmedText(req.body?.login).toLowerCase();
 
   if (!login || !password) {
     return res
@@ -160,7 +169,7 @@ app.post("/api/auth/login", async (req, res) => {
 
 // VERIFY: check the code and then verify the account
 app.post("/api/auth/verify", currentUser, async (req, res) => {
-  const code = req.body.code?.trim();
+  const code = trimmedText(req.body?.code);
   if (!code) {
     return res.status(400).json({ error: "Please enter your code." });
   }
@@ -246,4 +255,19 @@ app.use('/api/locations', currentUser, requireVerified, locationsRouter);
 app.use("/api/profile", currentUser, requireVerified, profileRouter);
 app.use("/api/friends", currentUser, requireVerified, friendsRouter);
 app.use("/api/notifications", currentUser, requireVerified, notificationsRouter);
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "The request was not valid JSON." });
+  }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ error: "The request was too large." });
+  }
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong on the server." });
+});
+
 app.listen(3001, () => console.log('Server running on http://localhost:3001'));

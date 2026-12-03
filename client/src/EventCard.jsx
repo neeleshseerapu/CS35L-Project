@@ -1,5 +1,11 @@
 import { useState } from 'react'
 
+const escapeCalendarText = (text) =>
+    String(text ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/[;,]/g, (character) => '\\' + character);
+
 export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onEdit, onCancel, showParticipants = false }) {
     const spots = `${event.participants.length} / ${event.playerLimit} players`;
     const spotsLeft = event.playerLimit - event.participants.length;
@@ -26,9 +32,9 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
             'DTSTAMP:' + formatDate(now),
             'DTSTART:' + formatDate(start),
             'DTEND:' + formatDate(end),
-            'SUMMARY:' + event.sport + ' pickup game',
-            'DESCRIPTION:' + (event.description ?? ''),
-            'LOCATION:' + event.location,
+            'SUMMARY:' + escapeCalendarText(event.sport + ' pickup game'),
+            'DESCRIPTION:' + escapeCalendarText(event.description),
+            'LOCATION:' + escapeCalendarText(event.location),
             'END:VEVENT',
             'END:VCALENDAR',
         ].join('\r\n');

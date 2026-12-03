@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import supabase, { SPORTS, SKILL_LEVELS } from './db.js';
+import supabase, { SPORTS, SKILL_LEVELS, LOCATIONS } from './db.js';
 import {
     notifyJoined,
     notifyLeft,
@@ -16,6 +16,9 @@ const EVENT_COLUMNS = `
     host:profiles!events_creator_fkey(name),
     event_participants(username, joined_at, profiles(name), confirmed)
 `;
+
+const MAX_PLAYER_LIMIT = 100;
+const MAX_DESCRIPTION_LENGTH = 500;
 
 const INVALID_UUID = '22P02';
 const UNIQUE_VIOLATION = '23505';
@@ -139,7 +142,9 @@ router.get('/', async (req, res) => {
 
     if (sport) query = query.eq('sport', sport);
     if (skill) query = query.eq('skill_level', skill);
-    if (location?.trim()) query = query.ilike('location', `%${escapeLike(location.trim())}%`);
+    if (typeof location === 'string' && location.trim()) {
+        query = query.ilike('location', `%${escapeLike(location.trim())}%`);
+    }
     if (fromDate) query = query.gte('starts_at', fromDate.toISOString());
     if (toDate) query = query.lt('starts_at', toDate.toISOString());
 
@@ -183,18 +188,27 @@ router.post('/', async (req, res) => {
     const { sport, skillLevel, location, startsAt, playerLimit, description } = req.body ?? {};
     const limit = Number(playerLimit);
     const start = new Date(startsAt);
+    const details = typeof description === 'string' ? description.trim() : '';
 
-    if (!sport || !skillLevel || !location?.trim() || !startsAt || !playerLimit) {
+    if (!sport || !skillLevel || !location || !startsAt || !playerLimit) {
         return res.status(400).json({ error: 'Please fill out all required fields.' });
     }
     if (!SPORTS.includes(sport) || !SKILL_LEVELS.includes(skillLevel)) {
         return res.status(400).json({ error: 'Invalid sport or experience level.' });
     }
+    if (!LOCATIONS.includes(location)) {
+        return res.status(400).json({ error: 'Please select a valid location.' });
+    }
     if (isNaN(start) || start <= new Date()) {
         return res.status(400).json({ error: 'Please choose a time in the future.' });
     }
-    if (!Number.isInteger(limit) || limit < 2) {
-        return res.status(400).json({ error: 'Player limit must be at least 2.' });
+    if (!Number.isInteger(limit) || limit < 2 || limit > MAX_PLAYER_LIMIT) {
+        return res.status(400).json({ error: `Player limit must be between 2 and ${MAX_PLAYER_LIMIT}.` });
+    }
+    if (details.length > MAX_DESCRIPTION_LENGTH) {
+        return res.status(400).json({
+            error: `The description can be at most ${MAX_DESCRIPTION_LENGTH} characters.`,
+        });
     }
 
     const { data: created, error: createError } = await supabase
@@ -203,10 +217,10 @@ router.post('/', async (req, res) => {
             creator: req.username,
             sport,
             skill_level: skillLevel,
-            location: location.trim(),
+            location,
             starts_at: start.toISOString(),
             player_limit: limit,
-            description: typeof description === 'string' ? description.trim() : '',
+            description: details,
         })
         .select('id')
         .single();
@@ -352,7 +366,9 @@ router.patch('/:id', async (req, res) => {
         const { location, startsAt, description } = req.body ?? {};
         const start = new Date(startsAt);
 
-        if (typeof location !== 'string' || !location.trim()) {
+        const knownLocation = LOCATIONS.includes(location) || location === event.location;
+
+        if (typeof location !== 'string' || !knownLocation) {
             return res.status(400).json({
                 error: 'Please select a valid location.'
             });
@@ -370,10 +386,16 @@ router.patch('/:id', async (req, res) => {
             });
         }
 
+        if (description.trim().length > MAX_DESCRIPTION_LENGTH) {
+            return res.status(400).json({
+                error: `The description can be at most ${MAX_DESCRIPTION_LENGTH} characters.`
+            });
+        }
+
         const { data, error } = await supabase
             .from('events')
             .update({
-                location: location.trim(),
+                location,
                 starts_at: start.toISOString(),
                 description: description.trim()
             })

@@ -444,6 +444,7 @@ function startEditing(event) {
             value={form.playerLimit}
             onChange={handleChange}
             min="2"
+            max="100"
             required
           />
 
@@ -452,6 +453,7 @@ function startEditing(event) {
             type="text"
             name="description"
             placeholder="e.g. Full-court 5v5"
+            maxLength={500}
             value={form.description}
             onChange={handleChange}
           />
@@ -504,6 +506,7 @@ function startEditing(event) {
             id="edit-description"
             type="text"
             name="description"
+            maxLength={500}
             value={editForm.description}
             onChange={handleEditChange}
           />
