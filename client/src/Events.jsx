@@ -50,6 +50,50 @@ function toQuery(filters) {
   return params.toString()
 }
 
+// Rank upcoming events based on the user's profile preferences.
+function getSuggestedEvents(events, sports, favoriteLocations) {
+  return events
+    .filter(event =>
+      !event.isCancelled &&
+      !event.isCreator &&
+      !event.joined &&
+      !event.isWaitlisted &&
+      new Date(event.startsAt) > new Date()
+    )
+    .map(event => {
+      const matchingSport = sports.find(
+        sport => sport.sport === event.sport
+      )
+
+      // Only recommend sports the user plays.
+      if (!matchingSport) return null
+
+      let score = 3
+      const reasons = ['Matches your sport']
+
+      // Prioritize events matching the user's skill level.
+      if (matchingSport.skill === event.skillLevel) {
+        score += 2
+        reasons.push('Matches your skill level')
+      }
+
+      // Prioritize events at saved favorite locations.
+      if (favoriteLocations.includes(event.location)) {
+        score += 1
+        reasons.push('Favorite location')
+      }
+
+      return { event, score, reasons }
+    })
+    .filter(Boolean)
+    // Rank by relevance, then by earliest start time.
+    .sort((a, b) =>
+      b.score - a.score ||
+      new Date(a.event.startsAt) - new Date(b.event.startsAt)
+    )
+    .slice(0, 3)
+}
+
 function Events() {
   const [searchParams] = useSearchParams()
   const urlLocation = searchParams.get('location') ?? ''
@@ -76,7 +120,13 @@ function Events() {
   const [favoritesLoading, setFavoritesLoading] = useState(true)
   // Store any errors when retrieving favorite locations.
   const [favoritesError, setFavoritesError] = useState('')
-
+  // Store the user's sports and skill preferences.
+  const [profileSports, setProfileSports] = useState([])
+  // Store upcoming events independently of manual filters.
+  const [suggestionEvents, setSuggestionEvents] = useState([])
+  // Track recommendation loading and errors.
+  const [suggestionsLoading, setSuggestionsLoading] = useState(true)
+  const [suggestionsError, setSuggestionsError] = useState('')
   // Retrieve the logged-in user's favorite locations from Supabase.
   useEffect(() => {
       api('/api/profile/favorites')
@@ -90,6 +140,59 @@ function Events() {
               setFavoritesLoading(false)
           })
   }, [])
+
+  // Retrieve the user's sports and skill levels.
+  useEffect(() => {
+    let cancelled = false
+
+    api('/api/profile')
+      .then(data => {
+        if (!cancelled) {
+          setProfileSports(data.profile_sports ?? [])
+        }
+      })
+      .catch(err => {
+        if (!cancelled) {
+          setSuggestionsError(err.message)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setSuggestionsLoading(false)
+        }
+      })
+
+  return () => {
+      cancelled = true
+  }
+}, [])
+
+  // Retrieve all upcoming events for personalized recommendations.
+  // Refresh whenever an event is created, edited, canceled or joined.
+  useEffect(() => {
+    let cancelled = false
+
+    api('/api/events')
+      .then(data => {
+        if (!cancelled) {
+          setSuggestionEvents(data)
+        }
+      })
+      .catch(err => {
+        if (!cancelled) {
+          setSuggestionsError(err.message)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setSuggestionsLoading(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [version])
 
   useEffect(() => {
     let cancelled = false
@@ -258,6 +361,13 @@ function startEditing(event) {
     }
   }
 
+  // Generate personalized recommendations from existing user preferences.
+  const suggestedEvents = getSuggestedEvents(
+    suggestionEvents,
+    profileSports,
+    favoriteLocations
+  )
+
   const hasFilters = Object.values(applied).some(Boolean)
   // Filter events based on the user's saved favorite locations.
   // Exclude canceled and past events when the filter is enabled.
@@ -413,6 +523,53 @@ function startEditing(event) {
           {editError && <p className="error">{editError}</p>}
         </form>
       )}
+            {/* Display personalized event recommendations. */}
+      <section className="suggested-events">
+        <h2>Suggested for You</h2>
+
+        <p className="suggested-subtitle">
+          Recommended based on your sports, skill level
+          and favorite locations.
+        </p>
+
+        {suggestionsError || favoritesError ? (
+          <p className="error">
+            Could not load personalized recommendations.
+          </p>
+        ) : suggestionsLoading || favoritesLoading ? (
+          <p>Loading suggested events...</p>
+        ) : suggestedEvents.length === 0 ? (
+          <p className="empty">
+            No suggested events right now. Check back later
+            or update your sports and favorite locations.
+          </p>
+        ) : (
+          suggestedEvents.map(({ event, reasons }) => (
+            <div className="suggested-event" key={event.id}>
+
+              {/* Explain why this event was recommended. */}
+              <div className="suggested-reasons">
+                {reasons.map(reason => (
+                  <span className="suggested-tag" key={reason}>
+                    {reason}
+                  </span>
+                ))}
+              </div>
+
+              {/* Reuse the existing event card and membership actions. */}
+              <EventCard
+                event={event}
+                busy={busyId === event.id}
+                onJoin={target => changeMembership(target, 'POST')}
+                onLeave={target => changeMembership(target, 'DELETE')}
+                onConfirm={target => confirmAttendance(target)}
+                onEdit={startEditing}
+                onCancel={cancelEvent}
+              />
+            </div>
+          ))
+        )}
+      </section>
       <h2>Upcoming Events</h2>
 
       <form className="filter-bar" onSubmit={handleFilterSubmit}>
