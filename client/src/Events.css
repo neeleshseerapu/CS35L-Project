@@ -94,3 +94,49 @@
   margin: 0;
   font-size: 14px;
 }
+
+/* Personalized event recommendations */
+.suggested-events {
+    margin: 24px 0 32px;
+    padding: 20px;
+    border: 1px solid #2774ae;
+    border-radius: 12px;
+    background: rgba(39, 116, 174, 0.06);
+}
+
+.suggested-events h2 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.suggested-subtitle {
+    opacity: 0.8;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Separate individual recommendations. */
+.suggested-event {
+    margin-bottom: 16px;
+}
+
+.suggested-event:last-child {
+    margin-bottom: 0;
+}
+
+/* Explain why each event was recommended. */
+.suggested-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.suggested-tag {
+    background: rgba(39, 116, 174, 0.15);
+    border: 1px solid #2774ae;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
