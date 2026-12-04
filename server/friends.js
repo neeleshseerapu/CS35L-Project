@@ -5,7 +5,7 @@ import { notifyFriendRequest } from "./socialNotifications.js";
 const router = Router();
 
 const USERNAME = /^[a-z0-9_]{3,20}$/;
-//// [GenAI Use] Prompt: "show me the steps for step 3" [US12 friends backend:
+// [GenAI Use] Prompt: "show me the steps for step 3" [US12 friends backend:
 // friendship lookup, status, friends list, send and accept routes]
 // one row per pair, so check both directions
 export async function findFriendship(me, other) {
