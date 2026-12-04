@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+// escape characters that break .ics files
 const escapeCalendarText = (text) =>
     String(text ?? '')
         .replace(/\\/g, '\\\\')
@@ -9,7 +10,9 @@ const escapeCalendarText = (text) =>
 export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onEdit, onCancel, showParticipants = false }) {
     const spots = `${event.participants.length} / ${event.playerLimit} players`;
     const spotsLeft = event.playerLimit - event.participants.length;
+    // warn at 2 spots left or 10% of the limit, whichever is bigger
     const warningSpotsLeft = Math.max(2, 0.1 * event.playerLimit)
+    // set once on first render, so the countdown doesn't tick
     const [now] = useState(Date.now)
     const timeLeftTillEvent = ((new Date(event.startsAt)) - now) / (1000 * 60)
     const daysLeft = Math.trunc(timeLeftTillEvent / 1440)
@@ -20,6 +23,7 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
         return new Date(date).toISOString().replace(/-|:|\.\d\d\d/g, '');
     };
 
+    // builds a 2-hour .ics invite and downloads it
     function downloadCal(event) {
         const start = new Date(event.startsAt);
         const end = (new Date(start)).getTime() + 2 * 60 * 60 * 1000;
@@ -90,6 +94,7 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                 </p>
             )}
 
+            {/* host only: who has confirmed */}
             {event.isCreator && <p className="hint">{event.confirmedCount} / {event.participants.length} confirmed</p>}
             {event.isCreator && (
                 <table className="attendance-table">
@@ -109,6 +114,7 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                     </tbody>
                 </table>
             )}
+            {/* buttons depend on whether you host, joined, or are waitlisted */}
             <div className="event-card-actions">
                 {event.isCancelled ? (
                      <span className="cancelled-message">

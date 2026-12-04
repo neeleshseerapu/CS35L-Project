@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from './api.js';
 import { describeSlots } from './availability.js';
 
+// swipe tuning: px needed to swipe, exit animation ms, max tilt in degrees
 const SWIPE_DISTANCE = 110;
 const EXIT_MS = 220;
 const MAX_TILT = 14;
@@ -53,6 +54,7 @@ function PlayerCard({ player, askedYou }) {
     );
 }
 
+// shown after a swipe right
 function Outcome({ outcome, onContinue }) {
     const { player, kind, message } = outcome;
 
@@ -91,6 +93,7 @@ function Outcome({ outcome, onContinue }) {
     );
 }
 
+// swipe deck: right adds a friend, left passes
 export default function PlayerDeck({ players, incoming }) {
     const [queue, setQueue] = useState(players);
     const [index, setIndex] = useState(0);
@@ -105,6 +108,7 @@ export default function PlayerDeck({ players, incoming }) {
     const busy = leaving !== null;
     const notAdded = players.filter((candidate) => !added.has(candidate.username));
 
+    // go through everyone you passed again
     function startOver() {
         setQueue(notAdded);
         setIndex(0);
@@ -119,6 +123,7 @@ export default function PlayerDeck({ players, incoming }) {
         setLeaving(null);
     }
 
+    // sends or accepts a friend request while the card animates out
     async function connect() {
         if (busy) return;
         setLeaving('connect');
@@ -152,6 +157,7 @@ export default function PlayerDeck({ players, incoming }) {
         setDrag({ x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y });
     }
 
+    // far enough = swipe, otherwise snap back
     function handlePointerEnd() {
         if (!dragStart.current) return;
         dragStart.current = null;
@@ -203,6 +209,7 @@ export default function PlayerDeck({ players, incoming }) {
     const pull = Math.min(Math.abs(offset) / SWIPE_DISTANCE, 1);
     const askedYou = incoming.has(player.username);
 
+    // card follows the drag and tilts
     let cardStyle;
     if (drag && !leaving) {
         const tilt = clamp(offset * TILT_PER_PIXEL, MAX_TILT);
