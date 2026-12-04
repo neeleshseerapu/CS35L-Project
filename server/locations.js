@@ -15,7 +15,7 @@ const otherSide = (row, me) => (row.requester === me ? row.addressee : row.reque
 
 const isCoordinate = (value, limit) =>
     typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit;
-
+// determine sharing status from the current user's perspective
 function shareStatus(row, me) {
     if (!row) return 'none';
     if (row.status === 'accepted') return 'sharing';
@@ -30,7 +30,7 @@ function serializeLocation(row) {
         updatedAt: row.updated_at,
     };
 }
-
+// find a sharing request regardless of who initiated it
 async function findShare(me, other) {
     const pair = [me, other];
     const { data, error } = await supabase
@@ -54,7 +54,7 @@ async function isSharing(username) {
     if (error) throw error;
     return count > 0;
 }
-
+// remove stored coordinates when the last active share ends
 async function forgetLocationIfUnshared(username) {
     if (await isSharing(username)) return;
 
@@ -124,7 +124,7 @@ router.get('/', async (req, res) => {
                 location: null,
             };
         });
-
+        // only retrieve locations from friends with accepted sharing requests
         const visible = friends
             .filter((friend) => friend.sharing === 'sharing')
             .map((friend) => friend.username);
@@ -161,6 +161,7 @@ router.put('/me', async (req, res) => {
     }
 
     try {
+        // prevent location storage without an active share
         if (!(await isSharing(req.username))) {
             return res.status(409).json({ error: 'You are not sharing your location with anyone.' });
         }

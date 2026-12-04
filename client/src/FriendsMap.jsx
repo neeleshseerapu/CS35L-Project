@@ -23,7 +23,7 @@ const formatTime = (value) =>
     new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
 const toPoint = (location) => [location.latitude, location.longitude];
-
+// refit the map only when the visible users change
 function FitToPoints({ points, signature }) {
     const map = useMap();
     const pointsRef = useRef(points);
@@ -81,12 +81,12 @@ export default function FriendsMap() {
             cancelled = true;
         };
     }, [version]);
-
+    // periodically refresh friends' locations and sharing status
     useEffect(() => {
         const timer = setInterval(() => setVersion((current) => current + 1), REFRESH_MS);
         return () => clearInterval(timer);
     }, []);
-
+    // track and upload location only while sharing is active
     useEffect(() => {
         if (!isSharing || !canLocate) return;
 
@@ -104,6 +104,7 @@ export default function FriendsMap() {
                 };
                 setMyPosition(latestPosition.current);
                 setPositionProblem('');
+                // upload immediately instead of waiting for the next interval
                 if (isFirstFix) upload();
             },
             (problem) => {

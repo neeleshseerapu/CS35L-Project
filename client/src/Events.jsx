@@ -17,6 +17,7 @@ const NO_FILTERS = { sport: '', skill: '', date: '', location: '' }
 
 const EMPTY_EDIT_FORM = { location: '', dateTime: '', description: '' }
 
+// convert the event time for the local date input
 function toEditForm(event) {
   const start = new Date(event.startsAt)
   const localStart = new Date(
@@ -35,6 +36,7 @@ function localDateTimeNow() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 
+// turn date filters into a one-day time range
 function toQuery(filters) {
   const params = new URLSearchParams()
   if (filters.sport) params.set('sport', filters.sport)
@@ -49,8 +51,7 @@ function toQuery(filters) {
   }
   return params.toString()
 }
-
-// Rank upcoming events based on the user's profile preferences.
+// rank eligible events by sport, skill, and favorite location
 function getSuggestedEvents(events, sports, favoriteLocations) {
   return events
     .filter(event =>
@@ -65,19 +66,16 @@ function getSuggestedEvents(events, sports, favoriteLocations) {
         sport => sport.sport === event.sport
       )
 
-      // Only recommend sports the user plays.
       if (!matchingSport) return null
 
       let score = 3
       const reasons = ['Matches your sport']
 
-      // Prioritize events matching the user's skill level.
       if (matchingSport.skill === event.skillLevel) {
         score += 2
         reasons.push('Matches your skill level')
       }
 
-      // Prioritize events at saved favorite locations.
       if (favoriteLocations.includes(event.location)) {
         score += 1
         reasons.push('Favorite location')
@@ -86,7 +84,6 @@ function getSuggestedEvents(events, sports, favoriteLocations) {
       return { event, score, reasons }
     })
     .filter(Boolean)
-    // Rank by relevance, then by earliest start time.
     .sort((a, b) =>
       b.score - a.score ||
       new Date(a.event.startsAt) - new Date(b.event.startsAt)
@@ -112,22 +109,14 @@ function Events() {
   const [editingEvent, setEditingEvent] = useState(eventToEdit)
   const [editForm, setEditForm] = useState(eventToEdit ? toEditForm(eventToEdit) : EMPTY_EDIT_FORM)
   const [editError, setEditError] = useState('')
-  // Store the user's saved favorite locations from Supabase.
   const [favoriteLocations, setFavoriteLocations] = useState([])
-  // Track whether the user wants to see only favorite locations.
   const [favoritesOnly, setFavoritesOnly] = useState(false)
-  // Track whether favorite locations have finished loading.
   const [favoritesLoading, setFavoritesLoading] = useState(true)
-  // Store any errors when retrieving favorite locations.
   const [favoritesError, setFavoritesError] = useState('')
-  // Store the user's sports and skill preferences.
   const [profileSports, setProfileSports] = useState([])
-  // Store upcoming events independently of manual filters.
   const [suggestionEvents, setSuggestionEvents] = useState([])
-  // Track recommendation loading and errors.
   const [suggestionsLoading, setSuggestionsLoading] = useState(true)
   const [suggestionsError, setSuggestionsError] = useState('')
-  // Retrieve the logged-in user's favorite locations from Supabase.
   useEffect(() => {
       api('/api/profile/favorites')
           .then(data => {
@@ -140,8 +129,7 @@ function Events() {
               setFavoritesLoading(false)
           })
   }, [])
-
-  // Retrieve the user's sports and skill levels.
+  // ignore responses after the component unmounts
   useEffect(() => {
     let cancelled = false
 
@@ -166,9 +154,7 @@ function Events() {
       cancelled = true
   }
 }, [])
-
-  // Retrieve all upcoming events for personalized recommendations.
-  // Refresh whenever an event is created, edited, canceled or joined.
+  // reload suggestions after event changes
   useEffect(() => {
     let cancelled = false
 
@@ -287,21 +273,19 @@ function Events() {
     setBusyId(null)
   }
 
-    // Open the edit form with the event's existing details.
+    // open the edit form with the event's existing details
 function startEditing(event) {
   setEditingEvent(event)
   setEditForm(toEditForm(event))
   setEditError('')
   setShowForm(false)
 
-  // Scroll to the edit form so the organizer can see it.
   window.scrollTo({
     top: 0,
     behavior: 'smooth'
   })
 }
 
-  // Update the selected field in the edit form.
   function handleEditChange(e) {
     setEditForm(current => ({
       ...current,
@@ -309,7 +293,6 @@ function startEditing(event) {
    }))
   }
 
-  // Save updated event details to the database.
   async function handleEditSubmit(e) {
     e.preventDefault()
     setEditError('')
@@ -333,7 +316,6 @@ function startEditing(event) {
       setBusyId(null)
    }
   }
-  // Confirm cancellation before updating the database.
   async function cancelEvent(event) {
     const confirmed = window.confirm(
       'Are you sure you want to cancel this event? This cannot be undone.'
@@ -361,7 +343,6 @@ function startEditing(event) {
     }
   }
 
-  // Generate personalized recommendations from existing user preferences.
   const suggestedEvents = getSuggestedEvents(
     suggestionEvents,
     profileSports,
@@ -369,8 +350,7 @@ function startEditing(event) {
   )
 
   const hasFilters = Object.values(applied).some(Boolean)
-  // Filter events based on the user's saved favorite locations.
-  // Exclude canceled and past events when the filter is enabled.
+  // apply favorite locations on top of the selected filters
   const visibleEvents = favoritesOnly
       ? events?.filter(event =>
           favoriteLocations.includes(event.location) &&
@@ -526,7 +506,7 @@ function startEditing(event) {
           {editError && <p className="error">{editError}</p>}
         </form>
       )}
-            {/* Display personalized event recommendations. */}
+            {/* display personalized event recommendations */}
       <section className="suggested-events">
         <h2>Suggested for You</h2>
 
@@ -550,7 +530,7 @@ function startEditing(event) {
           suggestedEvents.map(({ event, reasons }) => (
             <div className="suggested-event" key={event.id}>
 
-              {/* Explain why this event was recommended. */}
+              {/* explain why this event was recommended */}
               <div className="suggested-reasons">
                 {reasons.map(reason => (
                   <span className="suggested-tag" key={reason}>
@@ -559,7 +539,7 @@ function startEditing(event) {
                 ))}
               </div>
 
-              {/* Reuse the existing event card and membership actions. */}
+              {/* reuse the existing event card and membership actions */}
               <EventCard
                 event={event}
                 busy={busyId === event.id}
@@ -610,7 +590,7 @@ function startEditing(event) {
         <button type="submit" className="btn">Filter</button>
         <button type="button" className="btn btn-secondary" onClick={handleFilterClear}>Clear</button>
       </form>
-      {/* Allow users to filter events by their favorite locations. */}
+      {/* allow users to filter events by their favorite locations */}
       <div className="favorite-filter">
           <label className="favorite-filter-label">
               <input
@@ -623,12 +603,12 @@ function startEditing(event) {
               <span>Favorite locations only</span>
           </label>
 
-          {/* Display the number of saved favorite locations. */}
+          {/* display the number of saved favorite locations */}
           <p className="favorite-filter-count">
               {favoriteLocations.length} saved location(s)
           </p>
 
-          {/* Display an error if favorites cannot be retrieved. */}
+          {/* display an error if favorites cannot be retrieved */}
           {favoritesError && (
               <p className="error">{favoritesError}</p>
           )}
@@ -636,7 +616,7 @@ function startEditing(event) {
       {error && <p className="error">{error}</p>}
       {actionError && <p className="error">{actionError}</p>}
 
-      {/* Display an appropriate message when no events match. */}
+      {/* display an appropriate message when no events match */}
       {visibleEvents && visibleEvents.length === 0 && (
           <p className="empty">
               {favoritesOnly
@@ -649,7 +629,7 @@ function startEditing(event) {
     </p>
 )}
 
-      {/* Display events that match the user's selected filters. */}
+      {/* display events that match the user's selected filters. */}
       {visibleEvents && visibleEvents.map(event => (
         <EventCard
           key={event.id}

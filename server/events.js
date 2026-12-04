@@ -30,7 +30,7 @@ function joinOrder(row) {
         (a, b) => new Date(a.joined_at) - new Date(b.joined_at) || a.username.localeCompare(b.username)
     );
 }
-
+// split the join queue at the player limit and build the client response
 function serialize(row, username) {
     const participants = joinOrder(row);
     let waitlistPosition = Math.max(0, participants.findIndex((entry) => entry.username === username) + 1 - row.player_limit);
@@ -76,7 +76,7 @@ async function findEvent(id) {
     return data ?? null;
 }
 
-// Ensure only the organizer can modify an upcoming event.
+// shared validation for event edits and cancellations
 function validateEventOwner(event, username, res) {
     if (!event) {
         res.status(404).json({
@@ -108,7 +108,7 @@ function validateEventOwner(event, username, res) {
 
     return true;
 }
-
+// use the original join order to identify who gets the open spot
 async function announceLeave(event, username) {
     if (event.is_cancelled) return;
 
@@ -119,7 +119,7 @@ async function announceLeave(event, username) {
     await notifyLeft(event, username, waitlisted);
     if (promoted) await notifyPromoted(event, promoted.username);
 }
-
+// treat search wildcards as literal characters
 const escapeLike = (text) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 router.get('/', async (req, res) => {
@@ -232,7 +232,7 @@ router.post('/', async (req, res) => {
     const { error: joinError } = await supabase
         .from('event_participants')
         .insert({ event_id: created.id, username: req.username });
-
+    // undo event creation if the organizer cannot join
     if (joinError) {
         await supabase.from('events').delete().eq('id', created.id);
         return res.status(500).json({ error: 'Could not create the event.' });
@@ -326,7 +326,6 @@ router.put('/:id/attendance', async (req, res) => {
             return res.status(404).json({ error: 'Event not found.' });
         }
 
-        // Canceled events cannot accept new participants.
         if (event.is_cancelled) {
             return res.status(409).json({error: 'This event has been canceled.'});
         }
@@ -354,7 +353,6 @@ router.put('/:id/attendance', async (req, res) => {
     }
 });
 
-// Update event details while preserving existing participants.
 router.patch('/:id', async (req, res) => {
     try {
         const event = await findEvent(req.params.id);
@@ -365,7 +363,7 @@ router.patch('/:id', async (req, res) => {
 
         const { location, startsAt, description } = req.body ?? {};
         const start = new Date(startsAt);
-
+        // allow existing locations even if they are no longer listed
         const knownLocation = LOCATIONS.includes(location) || location === event.location;
 
         if (typeof location !== 'string' || !knownLocation) {
@@ -426,7 +424,7 @@ router.patch('/:id', async (req, res) => {
     }
 });
 
-// Cancel an event without deleting its participant history.
+// preserve participant history by marking the event as canceled
 router.patch('/:id/cancel', async (req, res) => {
     try {
         const event = await findEvent(req.params.id);
