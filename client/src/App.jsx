@@ -25,6 +25,7 @@ function RootRedirect() {
   return <Navigate to={getToken() ? "/home" : "/login"} replace />;
 }
 
+// keeps logged-in users off the login and signup pages
 function LoggedOutOnly({ children }) {
   return getToken() ? <Navigate to="/home" replace /> : children;
 }
@@ -35,11 +36,13 @@ export default function App() {
       <PageBoundary>
         <Routes>
           <Route path="/" element={<RootRedirect />} />
+          {/* logged-out and unverified pages */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoggedOutOnly><Login /></LoggedOutOnly>} />
             <Route path="/signup" element={<LoggedOutOnly><SignUp /></LoggedOutOnly>} />
             <Route path="/verify" element={<Verify />} />
           </Route>
+          {/* main app, layout checks login */}
           <Route element={<Layout />}>
             <Route path="/profile" element={<MyProfilePage />} />
             <Route path="/home" element={<Home />} />

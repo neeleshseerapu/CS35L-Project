@@ -34,6 +34,7 @@ export default function LocationPage() {
         };
     }, [name, isKnown, version]);
 
+    // join, leave, or confirm, then refetch
     async function changeEvent(event, action, method) {
         setBusyId(event.id);
         try {

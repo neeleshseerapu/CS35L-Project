@@ -1,5 +1,6 @@
 import { SPORTS, SKILL_LEVELS } from "./api.js";
 
+// sports not already picked in another row
 function sportChoices(row, rows) {
   const taken = rows
     .filter((other) => other.id !== row.id)
@@ -8,6 +9,7 @@ function sportChoices(row, rows) {
   return SPORTS.filter((sport) => !taken.includes(sport));
 }
 
+// form ui only, state and handlers live in MyProfilePage
 export default function EditMyProfileForm({
   draft,
   setDraft,
@@ -32,6 +34,7 @@ export default function EditMyProfileForm({
             onChange={(e) => updateSport(sport.id, "sport", e.target.value)}
           >
             <option value="">Select sport</option>
+            {/* keep old sports that aren't in the list anymore */}
             {sport.sport && !SPORTS.includes(sport.sport) && (
               <option value={sport.sport}>
                 {sport.sport} (not in the list)

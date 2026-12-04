@@ -13,7 +13,9 @@ export const DAY_LABELS = {
   sat: "Sat",
   sun: "Sun",
 };
+// 2-hour slots by start hour
 export const SLOTS = ["08", "10", "12", "14", "16", "18", "20"];
+// [lat, lng] for each map pin
 export const LOCATIONS = {
     'John Wooden Center': [34.07165, -118.44541],
     'Student Activities Center': [34.07152, -118.44409],
@@ -65,6 +67,7 @@ export function clearToken() {
   }
 }
 
+// fetch wrapper: adds the token, parses json, throws on errors
 export async function api(path, { method = "GET", body } = {}) {
   const headers = {};
   const token = getToken();
@@ -85,11 +88,13 @@ export async function api(path, { method = "GET", body } = {}) {
 
   const data = await res.json().catch(() => null);
 
+  // bad or expired token, log out
   if (res.status === 401) {
     clearToken();
     window.location.assign("/login");
   }
 
+  // account not verified yet
   if (res.status === 403 && data?.needsVerification) {
     window.location.assign('/verify');
   }
@@ -105,6 +110,7 @@ export async function api(path, { method = "GET", body } = {}) {
   return data;
 }
 
+// "14" -> "2pm–4pm"
 export function slotLabel(slot) {
   const start = Number(slot);
   const fmt = (h) => `${((h + 11) % 12) + 1}${h < 12 ? "am" : "pm"}`;

@@ -24,7 +24,7 @@ export default function CampusMap() {
             .catch(err => setError(err.message))
     }, [])
 
-    // Add or remove a favorite location.
+    // add or remove a favorite, then save the whole list
     async function toggleFavorite(location) {
 
         const updatedFavorites = favorites.includes(location)
@@ -66,6 +66,7 @@ export default function CampusMap() {
                     />
                     {Object.entries(LOCATIONS).map(([name, coords]) => {
                         const count = events.filter((event) => event.location === name && !event.isCancelled).length
+                        // red pin for favorites, blue for the rest
                         const isFavorite = favorites.includes(name);
                         const icon = isFavorite ? redFavoriteIcon : defaultIcon;
 

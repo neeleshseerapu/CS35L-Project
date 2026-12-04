@@ -8,10 +8,12 @@ export default function Verify() {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
 
+    // must be logged in to verify
     if (!getToken()) {
         return <Navigate to="/login" replace />;
     }
 
+    // server sends back a new token marked as verified
     async function handleVerify(e) {
         e.preventDefault();
         setError('');

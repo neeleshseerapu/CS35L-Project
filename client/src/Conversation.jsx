@@ -18,6 +18,7 @@ export default function Conversation() {
     const [version, setVersion] = useState(0);
     const listRef = useRef(null);
 
+    // hide the old thread while switching conversations
     const thread = loaded && loaded.username === username ? loaded : null;
     const messageCount = thread ? thread.messages.length : 0;
 
@@ -40,11 +41,13 @@ export default function Conversation() {
         };
     }, [username, version]);
 
+    // refetch every 5s by bumping version
     useEffect(() => {
         const timer = setInterval(() => setVersion((current) => current + 1), REFRESH_MS);
         return () => clearInterval(timer);
     }, []);
 
+    // scroll to the newest message
     useEffect(() => {
         const list = listRef.current;
         if (list) list.scrollTop = list.scrollHeight;

@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import AvailabilityGrid from "./AvailabilityGrid.jsx";
 import { keyOf, toKeySet, toList } from "./availability.js";
 
+// edits happen on a draft copy until save
 export default function ScheduleSection({ availability, onSaved }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(new Set());

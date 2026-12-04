@@ -63,6 +63,7 @@ export default function PlayerProfile() {
           </p>
           {player.bio && <p>{player.bio}</p>}
 
+          {/* no friend or message buttons on your own profile */}
           {!player.isMe && (
             <p className="profile-actions">
               <FriendButton
