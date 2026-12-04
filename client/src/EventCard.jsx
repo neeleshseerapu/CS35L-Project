@@ -161,14 +161,6 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                             disabled={busy}
                             onClick={() => onLeave(event)}
                          >
-                            Can't Make It
-                         </button>
-
-                         <button
-                            className="btn btn-secondary"
-                            disabled={busy}
-                            onClick={() => onLeave(event)}
-                         >
                             Leave
                          </button>
                     </>
