@@ -7,165 +7,179 @@ import ScheduleSection from "./ScheduleSection";
 import FavoriteLocations from "./FavoriteLocations";
 
 export default function MyProfilePage() {
-  const [profile, setProfile] = useState(null);
-  const [draft, setDraft] = useState(null);
-  const [isEditing, setIsEditing] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [isComplete, setIsComplete] = useState(true);
-  const { refreshMe } = useOutletContext();
-  const navigate = useNavigate();
-  const [availability, setAvailability] = useState([]);
+   const [profile, setProfile] = useState(null);
+   const [draft, setDraft] = useState(null);
+   const [isEditing, setIsEditing] = useState(false);
+   const [showDetails, setShowDetails] = useState(false);
+   const [error, setError] = useState("");
+   const [saving, setSaving] = useState(false);
+   const [isComplete, setIsComplete] = useState(true);
+   const { refreshMe } = useOutletContext();
+   const navigate = useNavigate();
+   const [availability, setAvailability] = useState([]);
 
-  useEffect(() => {
-    api("/api/profile")
-      .then((data) => {
-        const loaded = {
-          name: data.name,
-          year: data.year ?? "",
-          major: data.major ?? "",
-          bio: data.bio ?? "",
-          sports: data.profile_sports.map((s, i) => ({
-            id: i,
-            sport: s.sport,
-            skill: s.skill,
-            positions: s.positions ?? "",
-          })),
-        };
-        setProfile(loaded);
-        setDraft(loaded);
-        setIsComplete(data.is_complete);
-        if (!data.is_complete) {
-          setIsEditing(true);
-        }
-        setAvailability(data.availability ?? []);
-      })
-      .catch((err) => setError(err.message));
-  }, []);
+   // load profile and jump straight into editing if not finished
+   useEffect(() => {
+      api("/api/profile")
+         .then((data) => {
+            const loaded = {
+               name: data.name,
+               year: data.year ?? "",
+               major: data.major ?? "",
+               bio: data.bio ?? "",
+               sports: data.profile_sports.map((s, i) => ({
+                  id: i,
+                  sport: s.sport,
+                  skill: s.skill,
+                  positions: s.positions ?? "",
+               })),
+            };
+            setProfile(loaded);
+            setDraft(loaded);
+            setIsComplete(data.is_complete);
+            if (!data.is_complete) {
+               setIsEditing(true);
+            }
+            setAvailability(data.availability ?? []);
+         })
+         .catch((err) => setError(err.message));
+   }, []);
 
-  function startEditing() {
-    setDraft(profile);
-    setError("");
-    setIsEditing(true);
-  }
-
-  function cancelEditing() {
-    setIsEditing(false);
-    setError("");
-  }
-
-  function updateSport(id, field, value) {
-    setDraft({
-      ...draft,
-      sports: draft.sports.map((sport) =>
-        sport.id === id ? { ...sport, [field]: value } : sport,
-      ),
-    });
-  }
-
-  function addSport() {
-    setDraft({
-      ...draft,
-      sports: [
-        ...draft.sports,
-        { id: Date.now(), sport: "", skill: "", positions: "" },
-      ],
-    });
-  }
-
-  function removeSport(id) {
-    setDraft({
-      ...draft,
-      sports: draft.sports.filter((sport) => sport.id !== id),
-    });
-  }
-
-  async function handleSave() {
-    const missingSkill = draft.sports.some(
-      (sport) => sport.sport.trim() && !sport.skill,
-    );
-    const missingName = draft.sports.some((sport) => !sport.sport.trim());
-    const unlistedSport = draft.sports.some(
-      (sport) => sport.sport.trim() && !SPORTS.includes(sport.sport),
-    );
-
-    if (missingSkill) {
-      setError("Please select a skill level for every sport.");
-      return;
-    }
-    if (missingName) {
-      setError(
-        "Please choose a sport for every row (or remove the empty row).",
-      );
-      return;
-    }
-    if (unlistedSport) {
-      setError("Please choose every sport from the list.");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const saved = { ...draft, bio: draft.bio.trim() };
-      const result = await api("/api/profile", { method: "PUT", body: saved });
-      setProfile(saved);
+   function startEditing() {
+      setDraft(profile);
       setError("");
+      setIsEditing(true);
+   }
 
-      if (!result.is_complete) {
-        setError("Add at least one sport to finish your profile.");
-        return;
-      }
-
-      const wasComplete = isComplete;
-      setIsComplete(true);
+   function cancelEditing() {
       setIsEditing(false);
-      await refreshMe();
+      setError("");
+   }
 
-      if (!wasComplete) {
-        navigate("/home");
+   // sport edits only touch the draft until save
+   function updateSport(id, field, value) {
+      setDraft({
+         ...draft,
+         sports: draft.sports.map((sport) =>
+            sport.id === id ? { ...sport, [field]: value } : sport,
+         ),
+      });
+   }
+
+   function addSport() {
+      setDraft({
+         ...draft,
+         sports: [
+            ...draft.sports,
+            { id: Date.now(), sport: "", skill: "", positions: "" },
+         ],
+      });
+   }
+
+   function removeSport(id) {
+      setDraft({
+         ...draft,
+         sports: draft.sports.filter((sport) => sport.id !== id),
+      });
+   }
+
+   // validate every sport row, save, then send first-time users to homepage
+   async function handleSave() {
+      const missingSkill = draft.sports.some(
+         (sport) => sport.sport.trim() && !sport.skill,
+      );
+      const missingName = draft.sports.some((sport) => !sport.sport.trim());
+      const unlistedSport = draft.sports.some(
+         (sport) => sport.sport.trim() && !SPORTS.includes(sport.sport),
+      );
+
+      if (missingSkill) {
+         setError("Please select a skill level for every sport.");
+         return;
       }
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  }
+      if (missingName) {
+         setError(
+            "Please choose a sport for every row (or remove the empty row).",
+         );
+         return;
+      }
+      if (unlistedSport) {
+         setError("Please choose every sport from the list.");
+         return;
+      }
 
-  if (!profile) {
-    return (
+      setSaving(true);
+      try {
+         const saved = { ...draft, bio: draft.bio.trim() };
+         const result = await api("/api/profile", {
+            method: "PUT",
+            body: saved,
+         });
+         setProfile(saved);
+         setError("");
+
+         if (!result.is_complete) {
+            setError("Add at least one sport to finish your profile.");
+            return;
+         }
+
+         const wasComplete = isComplete;
+         setIsComplete(true);
+         setIsEditing(false);
+         await refreshMe();
+
+         if (!wasComplete) {
+            navigate("/home");
+         }
+      } catch (err) {
+         setError(err.message);
+      } finally {
+         setSaving(false);
+      }
+   }
+
+   if (!profile) {
+      return (
+         <main className="page profile-page">
+            <h1>My Profile</h1>
+            <p>{error || "Loading..."}</p>
+         </main>
+      );
+   }
+
+   return (
       <main className="page profile-page">
-        <h1>My Profile</h1>
-        <p>{error || "Loading..."}</p>
+         <h1>My Profile</h1>
+         {!isComplete && (
+            <p className="notice">
+               Welcome! Add at least one sport to finish setting up your
+               profile.
+            </p>
+         )}
+         <section className="profile-section">
+            {isEditing ? (
+               <EditMyProfileForm
+                  draft={draft}
+                  setDraft={setDraft}
+                  showDetails={showDetails}
+                  setShowDetails={setShowDetails}
+                  error={error}
+                  saving={saving}
+                  updateSport={updateSport}
+                  addSport={addSport}
+                  removeSport={removeSport}
+                  onSave={handleSave}
+                  onCancel={cancelEditing}
+               />
+            ) : (
+               <MyProfileView profile={profile} onEdit={startEditing} />
+            )}
+         </section>
+         <ScheduleSection
+            availability={availability}
+            onSaved={setAvailability}
+         />
+         <FavoriteLocations />
       </main>
-    );
-  }
-
-  return (
-    <main className="page profile-page">
-      <h1>My Profile</h1>
-      {!isComplete && <p className="notice">Welcome! Add at least one sport to finish setting up your profile.</p>}
-      <section className="profile-section">
-        {isEditing ? (
-          <EditMyProfileForm
-            draft={draft}
-            setDraft={setDraft}
-            showDetails={showDetails}
-            setShowDetails={setShowDetails}
-            error={error}
-            saving={saving}
-            updateSport={updateSport}
-            addSport={addSport}
-            removeSport={removeSport}
-            onSave={handleSave}
-            onCancel={cancelEditing}
-          />
-        ) : (
-          <MyProfileView profile={profile} onEdit={startEditing} />
-        )}
-      </section>
-      <ScheduleSection availability={availability} onSaved={setAvailability} />
-      <FavoriteLocations />
-    </main>
-  );
+   );
 }
