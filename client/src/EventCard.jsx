@@ -126,11 +126,22 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                             <span className="hint">Your event</span>
                     )}
 
+                    {/* [GenAI Use] Prompt: How can I display the edit and
+                    cancel buttons only for the event organizer?
+                    [GenAI Use] LLM Response Start */}
                     {event.isCreator && onEdit && onCancel && (
                         <>
                             <button
                                 className="btn"
-                                disabled={busy}
+                                disabled= {
+                                  /* [GenAI Use] Prompt: How can I disable a button
+           while an API request is processing?
+           [GenAI Use] LLM Response Start */
+                                    busy
+                                            /* [GenAI Use] LLM Response End
+           [GenAI Use] Reflection: This helps prevent
+           repeated requests while an action is processing. */
+                                }
                                 onClick={() => onEdit(event)}
                             >
                                 Edit Event
@@ -144,7 +155,9 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                                 Cancel Event
                             </button>
                         </>
-                  )}
+                  )}{/* [GenAI Use] LLM Response End
+                    [GenAI Use] Reflection: This keeps the edit and
+                    cancel controls visible only to the organizer. */}
 
                   {!event.isCreator && event.joined && (
                       <>

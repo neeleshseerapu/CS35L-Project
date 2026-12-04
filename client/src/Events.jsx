@@ -16,14 +16,18 @@ const EMPTY_FORM = {
 const NO_FILTERS = { sport: '', skill: '', date: '', location: '' }
 
 const EMPTY_EDIT_FORM = { location: '', dateTime: '', description: '' }
-
+/* [GenAI Use] Prompt: How do I convert a UTC timestamp
+   into local time for a datetime-local input?
+   [GenAI Use] LLM Response Start */
 // convert the event time for the local date input
 function toEditForm(event) {
   const start = new Date(event.startsAt)
   const localStart = new Date(
     start.getTime() - start.getTimezoneOffset() * 60000
   ).toISOString().slice(0, 16)
-
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: This helped me prevent the
+   event time from changing when opening the edit form. */
   return {
     location: event.location,
     dateTime: localStart,
@@ -55,9 +59,15 @@ function toQuery(filters) {
 function getSuggestedEvents(events, sports, favoriteLocations) {
   return events
     .filter(event =>
+      /* [GenAI Use] Prompt: Why are some events missing from
+   my recommendations even though they match my preferences?
+   [GenAI Use] LLM Response Start */
       !event.isCancelled &&
       !event.isCreator &&
       !event.joined &&
+      /* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: I learned that events the user
+   already joined are intentionally excluded from suggestions. */
       !event.isWaitlisted &&
       new Date(event.startsAt) > new Date()
     )
@@ -243,7 +253,13 @@ function Events() {
       })
       setForm(EMPTY_FORM)
       setShowForm(false)
+      /* [GenAI Use] Prompt: How can I refresh the event list
+   after creating an event without reloading the page?
+   [GenAI Use] LLM Response Start */
       setVersion(current => current + 1)
+      /* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: Updating the version triggers
+   the existing useEffect to fetch the latest events. */
     } catch (err) {
       setFormError(err.message)
     }
