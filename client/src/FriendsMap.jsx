@@ -1,3 +1,16 @@
+// [Anant GenAI Use] Prompt: "in this file, go through the functions i've created and double check
+//   their implementations through a test suite you create, making sure to properly test each edge
+//   case (boundaries, extreme values, invalid values, etc.). imagine yourself as a full stress
+//   tester and ensure that these functions uphold their use case. once you finish this, report back
+//   to me with which functions fail which tests, and why you believe they fail. furthermore, i want
+//   you to suggest any potential refactors to these functions that help increase implementation ease
+//   and brevity, but make sure to not touch functionality. each function should operate the same
+//   logically as it did before, with the only changes being semantic in order to increase
+//   readability. if a change is simply cosmetic or for the sake of a change, don't make it. you
+//   should only make refactors that impact the code in a meaningful way according to strong
+//   refactoring principles. give a report on the refactors you made and why, so i can properly
+//   review it and ensure they all make sense."
+// [Anant GenAI Use] LLM Response Start
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, CircleMarker, Popup, useMap } from 'react-leaflet';
@@ -270,3 +283,17 @@ export default function FriendsMap() {
         </main>
     );
 }
+// [Anant GenAI Use] LLM Response End
+// [Anant GenAI Use] Reflection: for each file, it provided a good suite that properly stress
+//   tested each function for my functionalities and ensured that they behaved the way they were
+//   supposed to. for any tests that failed, i made the corresponding changes and tested them both
+//   through the suite it created and as a user to make sure they worked properly. as for the
+//   refactor, it made very intelligent refactoring decisions that by and large reduced the fluff in
+//   my code. after it was done, it had streamlined my implementations significantly, with some minor
+//   errors (changes in logic, not actual errors) that i was able to catch in its report and fix.
+//   while it overall didn't change any functionality, it made readability much better and made it
+//   much easier for teammates to understand the implementation, which improves our bus factor.
+/*further note, i repeatedly used this prompt for files that were related to buggy features.
+  while the majority of the code is still what i originally wrote or very small syntactic changes, 
+  ai still assisted and gave me output i looked at so i wanted to report the whole file in order to 
+  account for those small changes, including indentation and such. */
