@@ -15,6 +15,10 @@ function tomorrowAt6pm() {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T18:00`;
 }
 
+function upcomingEventCard(page, description) {
+    return page.locator('main > article.event-card', { hasText: description });
+}
+
 async function loadEvent(description) {
     const { data } = await supabase
         .from('events')
@@ -45,7 +49,7 @@ test('a player can create an event that another player joins, confirms, leaves, 
     await form.locator('input[name="description"]').fill(description);
     await form.getByRole('button', { name: 'Create Event' }).click();
 
-    const hostCard = hostPage.locator('article.event-card', { hasText: description });
+    const hostCard = upcomingEventCard(hostPage, description);
     await expect(hostCard).toContainText('Hosted by you');
     await expect(hostCard).toContainText('1 / 4 players');
 
@@ -54,7 +58,7 @@ test('a player can create an event that another player joins, confirms, leaves, 
     await logIn(guestPage, guest);
     await guestPage.getByRole('link', { name: 'Events' }).click();
 
-    const guestCard = guestPage.locator('article.event-card', { hasText: description });
+    const guestCard = upcomingEventCard(guestPage, description);
     await guestCard.getByRole('button', { name: /^Join \(/ }).click();
     await expect(guestCard).toContainText('2 / 4 players');
 
