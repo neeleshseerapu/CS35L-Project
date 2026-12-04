@@ -6,7 +6,7 @@ export default function FriendButton({ username, status, onChange }) {
   const [error, setError] = useState("");
   const who = encodeURIComponent(username);
 
-  // sends the friend action and passes the new status up
+  // Sends the friend request action, then passes the new status up to the parent.
   async function run(path, method) {
     setBusy(true);
     setError("");

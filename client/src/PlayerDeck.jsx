@@ -16,7 +16,8 @@ import { Link } from 'react-router-dom';
 import { api } from './api.js';
 import { describeSlots } from './availability.js';
 
-// swipe tuning: px needed to swipe, exit animation ms, max tilt in degrees
+// Swipe settings: how far to drag (px), how long the exit animation takes (ms),
+// and the max tilt (degrees).
 const SWIPE_DISTANCE = 110;
 const EXIT_MS = 220;
 const MAX_TILT = 14;
@@ -67,7 +68,7 @@ function PlayerCard({ player, askedYou }) {
     );
 }
 
-// shown after a swipe right
+// Shown after you swipe right on someone.
 function Outcome({ outcome, onContinue }) {
     const { player, kind, message } = outcome;
 
@@ -106,7 +107,7 @@ function Outcome({ outcome, onContinue }) {
     );
 }
 
-// swipe deck: right adds a friend, left passes
+// The swipe deck. Swipe right to add a friend, or left to pass.
 export default function PlayerDeck({ players, incoming }) {
     const [index, setIndex] = useState(0);
     const [drag, setDrag] = useState(null);
@@ -136,7 +137,7 @@ export default function PlayerDeck({ players, incoming }) {
         setLeaving(null);
     }
 
-    // sends or accepts a friend request while the card animates out
+    // Sends or accepts a friend request while the card slides away.
     async function connect() {
         if (busy) return;
         setLeaving('connect');
@@ -167,7 +168,7 @@ export default function PlayerDeck({ players, incoming }) {
         setDrag({ x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y });
     }
 
-    // far enough = swipe, otherwise snap back
+    // If you dragged far enough it counts as a swipe; otherwise the card snaps back.
     function handlePointerEnd() {
         if (!dragStart.current) return;
         dragStart.current = null;
@@ -212,7 +213,7 @@ export default function PlayerDeck({ players, incoming }) {
     const pull = Math.min(Math.abs(offset) / SWIPE_DISTANCE, 1);
     const askedYou = incoming.has(player.username);
 
-    // card follows the drag and tilts
+    // The card follows your drag and tilts as it moves.
     let cardStyle;
     if (drag && !leaving) {
         const tilt = clamp(offset * TILT_PER_PIXEL, MAX_TILT);

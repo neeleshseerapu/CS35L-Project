@@ -21,7 +21,7 @@ const router = Router();
 const MAX_LENGTH = 2000;
 const VIEWING_WINDOW_MS = 8000;
 
-// who has which chat open, so we don't notify them
+// Tracks who has which chat open, so we don't notify people about messages they're already seeing.
 const lastViewedAt = new Map();
 
 const viewKey = (viewer, other) => `${viewer}|${other}`;
@@ -30,7 +30,7 @@ function markViewing(viewer, other) {
     lastViewedAt.set(viewKey(viewer, other), Date.now());
 }
 
-// the client polls every 5s, so a load in the last 8s means the chat is open
+// The client checks every 5 seconds, so if the chat loaded in the last 8 seconds, it's still open.
 function isViewing(viewer, other) {
     const viewedAt = lastViewedAt.get(viewKey(viewer, other)) ?? 0;
     return Date.now() - viewedAt < VIEWING_WINDOW_MS;
@@ -63,7 +63,7 @@ function serialize(row, username) {
     };
 }
 
-// sends the 400/404 itself and returns null if the user can't be messaged
+// Sends the 400 or 404 response itself and returns null if this user can't be messaged.
 async function findOtherPlayer(req, res) {
     if (req.params.username === req.username) {
         res.status(400).json({ error: 'You cannot message yourself.' });
@@ -85,7 +85,7 @@ async function findOtherPlayer(req, res) {
     return data;
 }
 
-// inbox: one entry per person with the latest message and unread count
+// The inbox, with one entry per person showing the latest message and unread count.
 router.get('/', async (req, res) => {
     const [sent, received] = await Promise.all([
         supabase
@@ -126,7 +126,7 @@ router.get('/', async (req, res) => {
     res.json([...conversations.values()]);
 });
 
-// full thread, marks their messages as read
+// Returns the full conversation and marks the other person's messages as read.
 router.get('/:username', async (req, res) => {
     try {
         const other = await findOtherPlayer(req, res);
@@ -153,7 +153,7 @@ router.get('/:username', async (req, res) => {
                 .eq('sender', other.username)
                 .eq('recipient', req.username)
                 .is('read_at', null)
-                .lte('created_at', data[0].created_at); // only what was just loaded
+                .lte('created_at', data[0].created_at); // Only mark the messages we just loaded.
 
             if (readError) throw readError;
         }
@@ -198,7 +198,8 @@ router.post('/:username', async (req, res) => {
 
         if (error) throw error;
 
-        // notify only on the first unread message and if the chat isn't open
+        // Only notify on the first unread message, and only if they don't already
+        // have the chat open.
         if (!alreadyWaiting && !isViewing(other.username, req.username)) {
             await notifyMessage(req.username, other.username);
         }

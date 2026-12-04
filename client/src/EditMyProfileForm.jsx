@@ -4,7 +4,7 @@
 // [GenAI Use] LLM Response Start
 import { SPORTS, SKILL_LEVELS } from "./api.js";
 
-// sports not already picked in another row
+// Only shows sports that aren't already picked in another row.
 function sportChoices(row, rows) {
    const taken = rows
       .filter((other) => other.id !== row.id)
@@ -13,7 +13,7 @@ function sportChoices(row, rows) {
    return SPORTS.filter((sport) => !taken.includes(sport));
 }
 
-// form ui only, state and handlers live in MyProfilePage
+// This is just the form. The state and handlers live in MyProfilePage.
 export default function EditMyProfileForm({
    draft,
    setDraft,
@@ -40,7 +40,7 @@ export default function EditMyProfileForm({
                   }
                >
                   <option value="">Select sport</option>
-                  {/* keep old sports that aren't in the list anymore */}
+                  {/* Keeps older sports that are no longer in the list so they still show up. */}
                   {sport.sport && !SPORTS.includes(sport.sport) && (
                      <option value={sport.sport}>
                         {sport.sport} (not in the list)

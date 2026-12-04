@@ -11,7 +11,7 @@ export default function Home() {
     const [actionError, setActionError] = useState('');
     const [version, setVersion] = useState(0);
 
-    // events i host or joined, refetched when version changes
+    // Loads the events you're hosting or have joined, and reloads them when the version changes.
     useEffect(() => {
         let cancelled = false;
 
@@ -55,7 +55,7 @@ export default function Home() {
         setBusyId(null);
     }
 
-    // edit form lives on the events page, so pass the event there
+    // The edit form lives on the Events page, so we send the event over there.
     function handleEdit(event) {
         navigate('/events', { state: { editEvent: event } });
     }

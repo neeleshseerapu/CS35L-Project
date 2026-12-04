@@ -12,6 +12,11 @@
   border-radius: var(--radius);
 }
 
+/* [GenAI Use] Prompt: "I've got a Leaflet map and a small legend on our map page. How
+   do I put the legend to the right of the map, lined up at the top, with the map
+   taking the rest of the width? Make the legend a small bordered box that matches our
+   UI." */
+/* [GenAI Use] LLM Response Start */
 .map-layout {
   display: flex;
   align-items: flex-start;
@@ -34,7 +39,13 @@
   font-size: 14px;
   white-space: nowrap;
 }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: Checked the map page and the legend sits right next to the
+   map now. Uses our existing color and border variables so it fits in. */
 
+/* [GenAI Use] Prompt: "The spacing in the favorite locations section on the profile
+   page looks off. Can you tweak it so it matches the other sections?" */
+/* [GenAI Use] LLM Response Start */
 .locations-section {
   margin-top: 28px;
 }
@@ -46,6 +57,9 @@
 .locations-section .favorites-count {
   margin: 12px 0 8px;
 }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: Compared it to the schedule section above it and it lines up
+   now. */
 
 .favorites-count {
   margin: 12px 0;

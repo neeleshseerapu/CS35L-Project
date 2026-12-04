@@ -349,9 +349,16 @@ router.put('/:id/attendance', async (req, res) => {
     try {
         const event = await findEvent(req.params.id);
 
+        // [GenAI Use] Prompt: "The attendance route crashes with a 500 if the event ID
+        //     doesn't exist, because serialize runs before the check. Can you reorder it
+        //     so it returns 404 first?"
+        // [GenAI Use] LLM Response Start
         if (!event) {
             return res.status(404).json({ error: 'Event not found.' });
         }
+        // [GenAI Use] LLM Response End
+        // [GenAI Use] Reflection: Bad event IDs now get "Event not found." instead of
+        //     crashing.
 
         if (event.is_cancelled) {
             return res.status(409).json({error: 'This event has been canceled.'});
@@ -374,7 +381,14 @@ router.put('/:id/attendance', async (req, res) => {
 
         if (error) throw error;
 
+        // [GenAI Use] Prompt: "After confirming, the response still shows the player
+        //     as not confirmed since it's built before the update. How do I send back the
+        //     updated event?"
+        // [GenAI Use] LLM Response Start
         res.json(serialize(await findEvent(event.id), req.username));
+        // [GenAI Use] LLM Response End
+        // [GenAI Use] Reflection: Clicking Going now updates the card and the host's
+        //     confirmed count right away.
     } catch {
         res.status(500).json({ error: 'Could not confirm event attendance.' });   // change the message
     }

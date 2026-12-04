@@ -8,12 +8,12 @@ export default function Verify() {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
 
-    // must be logged in to verify
+    // You have to be logged in before you can verify your email.
     if (!getToken()) {
         return <Navigate to="/login" replace />;
     }
 
-    // server sends back a new token marked as verified
+    // The server sends back a new token that marks you as verified.
     async function handleVerify(e) {
         e.preventDefault();
         setError('');

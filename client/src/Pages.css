@@ -86,7 +86,13 @@
 .page,
 .map-container {
   width: 100%;
+  /* [GenAI Use] Prompt: "Now that the legend is next to the map, the map looks too
+     narrow. How do I make the page wider but still centered?" */
+  /* [GenAI Use] LLM Response Start */
   max-width: 1100px;
+  /* [GenAI Use] LLM Response End */
+  /* [GenAI Use] Reflection: Bumped it from 820px. Map and legend fit side by side on a
+     laptop screen now. */
   margin: 0 auto;
   padding: 0 20px 64px;
   text-align: left;

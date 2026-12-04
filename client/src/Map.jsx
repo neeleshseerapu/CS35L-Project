@@ -13,6 +13,28 @@ export default function CampusMap() {
     const defaultIcon = new L.Icon.Default();
     const redFavoriteIcon = new L.Icon.Default({ className: 'favorite-pin' });
 
+    // [GenAI Use] Prompt: "Got merge conflicts in Map.jsx. My branch adds event counts
+    //     to the popups, my teammate's adds favorites. Help me resolve it so both features
+    //     still work."
+    // [GenAI Use] LLM Response Start
+    // import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+    // import 'leaflet/dist/leaflet.css'
+    //
+    // const [events, setEvents] = useState([])
+    // useEffect(() => {api('/api/events').then(data => setEvents(data))}, [])
+    //
+    // const [favorites ... (teammate's favorites code kept unchanged)
+    //
+    // {Object.entries(LOCATIONS).map(([name, coords]) => {
+    //     const count = events.filter((event) => event.location === name && !event.isCancelled).length
+    //     return (
+    //
+    //         {count > 0 && <span>{count} upcoming event{count > 1 ? 's' : ''}</span>}
+    //         {count === 0 && <span>No upcoming events at this location</span>}
+    //         {count > 0 && <><br /><Link to={`/events?location=${encodeURIComponent(name)}`}>View events</Link></>}
+    // [GenAI Use] LLM Response End
+    // [GenAI Use] Reflection: Tested both the event counts and favorites after merging
+    //     to make sure nothing broke.
     useEffect(() => {
         api('/api/events')
             .then(data => setEvents(data))
@@ -24,7 +46,7 @@ export default function CampusMap() {
             .catch(err => setError(err.message))
     }, [])
 
-    // add or remove a favorite, then save the whole list
+    // Adds or removes a favorite, then saves the updated list.
     async function toggleFavorite(location) {
 
         const updatedFavorites = favorites.includes(location)
@@ -53,6 +75,26 @@ export default function CampusMap() {
                 <dt>Click a pin to see upcoming games and star your favorite spots.</dt>
             </dl>
             {error && <p className="error">{error}</p>}
+            {/* [GenAI Use] Prompt: "I set up the Leaflet map with a pin for each spot in
+                LOCATIONS. Can you fill in the center coordinates for UCLA and make the
+                popup link go to that location's events?" */}
+            {/* [GenAI Use] LLM Response Start
+            center={[34.0715, -118.4465]}
+
+            <Link to={`/events?location=${encodeURIComponent(name)}`}>View events</Link>
+            [GenAI Use] LLM Response End */}
+            {/* [GenAI Use] Reflection: The rest of the map setup was mine. We later moved
+                the center slightly and switched the link to our /map/:name pages. */}
+            {/* [GenAI Use] Prompt: "I copied the map and legend over from my partner's
+                section but the legend won't sit next to the map. Help me integrate it
+                properly." */}
+            {/* [GenAI Use] LLM Response Start
+            <div className="map-layout">
+                ...map and legend (from my partner's section)...
+            </div>
+            [GenAI Use] LLM Response End */}
+            {/* [GenAI Use] Reflection: Only the wrapper div was added. The map and legend
+                code itself came from my partner's section. */}
             <div className="map-layout">
                 <MapContainer
                     center={[34.0722, -118.4470]}
@@ -66,7 +108,7 @@ export default function CampusMap() {
                     />
                     {Object.entries(LOCATIONS).map(([name, coords]) => {
                         const count = events.filter((event) => event.location === name && !event.isCancelled).length
-                        // red pin for favorites, blue for the rest
+                        // Favorites get a red pin and everything else gets a blue one.
                         const isFavorite = favorites.includes(name);
                         const icon = isFavorite ? redFavoriteIcon : defaultIcon;
 

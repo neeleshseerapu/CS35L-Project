@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-// escape characters that break .ics files
+// Escapes characters that would otherwise break the .ics file.
 const escapeCalendarText = (text) =>
     String(text ?? '')
         .replace(/\\/g, '\\\\')
@@ -10,9 +10,9 @@ const escapeCalendarText = (text) =>
 export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onEdit, onCancel, showParticipants = false }) {
     const spots = `${event.participants.length} / ${event.playerLimit} players`;
     const spotsLeft = event.playerLimit - event.participants.length;
-    // warn at 2 spots left or 10% of the limit, whichever is bigger
+    // Shows the warning at 2 spots left or 10% of the limit, whichever is bigger.
     const warningSpotsLeft = Math.max(2, 0.1 * event.playerLimit)
-    // set once on first render, so the countdown doesn't tick
+    // This is set once when the card first renders, so the countdown doesn't update live.
     const [now] = useState(Date.now)
     const timeLeftTillEvent = ((new Date(event.startsAt)) - now) / (1000 * 60)
     const daysLeft = Math.trunc(timeLeftTillEvent / 1440)
@@ -23,11 +23,44 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
         return new Date(date).toISOString().replace(/-|:|\.\d\d\d/g, '');
     };
 
-    // builds a 2-hour .ics invite and downloads it
+    // Builds a two-hour calendar invite (.ics) and downloads it.
     function downloadCal(event) {
         const start = new Date(event.startsAt);
         const end = (new Date(start)).getTime() + 2 * 60 * 60 * 1000;
 
+        // [GenAI Use] Prompt: "Here's some starter code for downloading an .ics file.
+        //     Help me set up the calendar content for our events: what fields do I need,
+        //     like the ID, timestamp, start and end, title, description and location?
+        //     Leave the values as TODOs so I can fill them in." Follow-up: "Switch these
+        //     lines to single quotes with + instead of backticks to match our style."
+        // [GenAI Use] LLM Response Start
+        // const icsContent = [
+        //     'BEGIN:VCALENDAR',
+        //     'VERSION:2.0',
+        //     'BEGIN:VEVENT',
+        //     `UID:${/* TODO */}`,
+        //     `DTSTAMP:${/* TODO */}`,
+        //     `DTSTART:${/* TODO */}`,
+        //     `DTEND:${/* TODO */}`,
+        //     `SUMMARY:${/* TODO */}`,
+        //     `DESCRIPTION:${/* TODO */}`,
+        //     `LOCATION:${/* TODO */}`,
+        //     'END:VEVENT',
+        //     'END:VCALENDAR',
+        // ].join('\r\n');
+        //
+        // Follow-up output:
+        //     'UID:' + event.id,
+        //     'DTSTAMP:' + formatDate(now),
+        //     'DTSTART:' + formatDate(start),
+        //     'DTEND:' + formatDate(end),
+        //     'SUMMARY:' + event.sport + ' pickup game',
+        //     'DESCRIPTION:' + (event.description ?? ''),
+        //     'LOCATION:' + event.location,
+        // [GenAI Use] LLM Response End
+        // [GenAI Use] Reflection: Adapted my starter download code around this and
+        //     filled in the event details myself. Added text escaping later so commas and
+        //     new lines don't break the file.
         const icsContent = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
@@ -94,7 +127,7 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                 </p>
             )}
 
-            {/* host only: who has confirmed */}
+            {/* Only the host sees who has confirmed. */}
             {event.isCreator && <p className="hint">{event.confirmedCount} / {event.participants.length} confirmed</p>}
             {event.isCreator && (
                 <table className="attendance-table">
@@ -114,7 +147,8 @@ export default function EventCard({ event, busy, onJoin, onLeave, onConfirm, onE
                     </tbody>
                 </table>
             )}
-            {/* buttons depend on whether you host, joined, or are waitlisted */}
+            {/* Which buttons show depends on whether you're the host, joined,
+                or on the waitlist. */}
             <div className="event-card-actions">
                 {event.isCancelled ? (
                      <span className="cancelled-message">

@@ -21,14 +21,14 @@ function playerName(event, username) {
     return entry?.profiles?.name ?? username;
 }
 
-// everyone in the event except the host
+// Everyone in the event except the host.
 function guests(event) {
     return event.event_participants
         .map((participant) => participant.username)
         .filter((username) => username !== event.creator);
 }
 
-// what changed between the old and new event
+// Lists what changed between the old and new version of the event.
 function listChanges(before, after) {
     const changes = [];
 

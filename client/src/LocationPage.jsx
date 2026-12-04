@@ -34,7 +34,7 @@ export default function LocationPage() {
         };
     }, [name, isKnown, version]);
 
-    // join, leave, or confirm, then refetch
+    // Joins, leaves, or confirms attendance, then reloads the events.
     async function changeEvent(event, action, method) {
         setBusyId(event.id);
         try {

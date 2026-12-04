@@ -31,7 +31,7 @@ export default function Messages() {
         };
     }, [version]);
 
-    // refetch every 5s by bumping version
+    // Checks for new messages every 5 seconds by bumping the version.
     useEffect(() => {
         const timer = setInterval(() => setVersion((current) => current + 1), REFRESH_MS);
         return () => clearInterval(timer);

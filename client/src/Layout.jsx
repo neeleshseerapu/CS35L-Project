@@ -5,7 +5,7 @@ import NotificationBell from './NotificationBell.jsx';
 import PageBoundary from './PageBoundary.jsx';
 import './Pages.css';
 
-// nav bar and login check shared by every main page
+// The nav bar and login check shared by every main page.
 export default function Layout() {
     const location = useLocation();
     const navigate = useNavigate();
@@ -33,7 +33,7 @@ export default function Layout() {
         navigate('/login');
     }
 
-    // lets pages reload the nav profile after edits
+    // Lets pages refresh the profile in the nav bar after it's edited.
     async function refreshMe() {
         const profile = await api('/api/profile');
         setMe(profile);
@@ -44,7 +44,7 @@ export default function Layout() {
         return <Navigate to="/login" replace />;
     }
 
-    // new users have to finish their profile first
+    // New users have to finish their profile before using the rest of the app.
     if (me && !me.is_complete && location.pathname !== '/profile') {
         return <Navigate to="/profile" replace />;
     }

@@ -35,8 +35,8 @@ router.get("/me", async (req, res) => {
   res.json(profile);
 });
 
-// no filters = suggested players with your sports and skill levels
-// overlap=true keeps only players free at the same times as you
+// With no filters, this suggests players who share your sports and skill levels.
+// With overlap=true, it only keeps players who are free at the same times as you.
 router.get("/", async (req, res) => {
   const { sport, skill } = req.query;
   const overlap = req.query.overlap === "true";
@@ -100,7 +100,7 @@ router.get("/", async (req, res) => {
     return res.status(500).json({ error: "Could not load players." });
   }
 
-  // suggested needs the same skill too, not just the same sport
+  // Suggested players need to match your skill level too, not just the sport.
   const matching = suggested
     ? rows.filter((row) =>
         mine.some(
@@ -109,7 +109,7 @@ router.get("/", async (req, res) => {
       )
     : rows;
 
-  // one entry per player with all their matching sports
+  // Groups the results into one entry per player with all their matching sports.
   const players = new Map();
 
   for (const row of matching) {
@@ -132,7 +132,7 @@ router.get("/", async (req, res) => {
 
   let list = [...players.values()];
 
-  // keep players with a shared free slot and list those slots
+  // Keeps players who share a free time slot with you and lists which slots they are.
   if (overlap && list.length > 0) {
     const { data: slots, error: slotsError } = await supabase
       .from("availability")

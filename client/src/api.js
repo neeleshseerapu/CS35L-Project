@@ -38,9 +38,12 @@ export const DAY_LABELS = {
    sat: "Sat",
    sun: "Sun",
 };
-// 2-hour slots by start hour
+// Two-hour time slots, listed by their starting hour.
 export const SLOTS = ["08", "10", "12", "14", "16", "18", "20"];
-// [lat, lng] for each map pin
+// The [latitude, longitude] for each pin on the map.
+// [GenAI Use] Prompt: "I've got the list of UCLA locations for our map. Can you fill
+//     in the [lat, lng] coordinates for each one?"
+// [GenAI Use] LLM Response Start
 export const LOCATIONS = {
    "John Wooden Center": [34.07165, -118.44541],
    "Student Activities Center": [34.07152, -118.44409],
@@ -53,6 +56,9 @@ export const LOCATIONS = {
    "Sunset Canyon Recreation Center": [34.07477, -118.45231],
    "Hitch Basketball Courts": [34.07397, -118.45348],
 };
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Checked each pin on the map to make sure it landed on the
+//     right building.
 export const LOCATION_SPORTS = {
    "John Wooden Center": [
       "Basketball",
@@ -121,7 +127,7 @@ export function clearToken() {
    }
 }
 
-// fetch wrapper: adds the token, parses json, throws on errors
+// Wraps fetch: adds the login token, parses the JSON, and throws an error if the request fails.
 export async function api(path, { method = "GET", body } = {}) {
    const headers = {};
    const token = getToken();
@@ -142,13 +148,13 @@ export async function api(path, { method = "GET", body } = {}) {
 
    const data = await res.json().catch(() => null);
 
-   // bad or expired token, log out
+   // The token is invalid or expired, so log the user out.
    if (res.status === 401) {
       clearToken();
       window.location.assign("/login");
    }
 
-   // account not verified yet
+   // The account isn't verified yet, so send the user to the verify page.
    if (res.status === 403 && data?.needsVerification) {
       window.location.assign("/verify");
    }
