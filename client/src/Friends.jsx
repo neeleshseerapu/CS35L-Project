@@ -5,6 +5,7 @@ import { api } from "./api.js";
 export default function Friends() {
   const [lists, setLists] = useState(null);
   const [error, setError] = useState("");
+  // bumping version re-runs the fetch below to refresh the lists
   const [busy, setBusy] = useState(null);
   const [version, setVersion] = useState(0);
 
@@ -26,6 +27,7 @@ export default function Friends() {
     };
   }, [version]);
 
+  // run a friend action, then reload the list
   async function act(username, path, method) {
     setBusy(username);
     setError("");
