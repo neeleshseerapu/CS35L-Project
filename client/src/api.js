@@ -167,7 +167,9 @@ export async function api(path, { method = "GET", body } = {}) {
 }
 
 // "14" -> "2pm–4pm"
-// [GenAI Use] Prompt:
+// [GenAI Use] Prompt: can you help me create a slot label to like store
+// each blocks of checks I still don't get how 18 means 6 to 8 pm" [US7:
+// turn a slot's start hour into a readable 2-hour label like "6pm–8pm"]
 // [GenAI Use] LLM Response Start
 export function slotLabel(slot) {
    const start = Number(slot);
@@ -175,4 +177,6 @@ export function slotLabel(slot) {
    return `${fmt(start)}–${fmt(start + 2)}`;
 }
 // [GenAI Use] LLM Response End
-// [GenAI Use] Reflection:
+// [GenAI Use] Reflection: the slot number just like converts like from 8
+// the smallest digit to the am and pm. 18 -> 6 pm.
+// this maps 24-hour time to 12-hour time without a special case for noon
