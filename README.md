@@ -4,13 +4,23 @@ Many students at UCLA who play sports recreationally struggle to find other peop
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18 or newer) and npm
+- [Node.js](https://nodejs.org/) (v22.12 or newer) and npm. Check your version with `node -v`.
+- [Git](https://git-scm.com/), to clone the repository
+- A UCLA email address (`@ucla.edu` or `@g.ucla.edu`), to sign up and receive the verification code
+- A current desktop browser such as Chrome
 
 The app uses our team's hosted Supabase database, so you don't need to set up a database yourself.
 
 ## Setup
 
-### 1. Install dependencies
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/neeleshseerapu/CS35L-Project.git
+cd CS35L-Project
+```
+
+### 2. Install dependencies
 
 From the project root:
 
@@ -21,7 +31,7 @@ cd ../server
 npm install
 ```
 
-### 2. Add the server environment file
+### 3. Add the server environment file
 
 Create a file named `.env` inside the `server/` folder with these values:
 
@@ -62,3 +72,11 @@ To stop either one, press `Ctrl + C` in its terminal.
 1. **Sign up** with a UCLA email address (`@ucla.edu` or `@g.ucla.edu`).
 2. **Verify your email** with the code sent to your inbox.
 3. **Complete your profile** by adding at least one sport. The other pages unlock once your profile has a sport.
+
+## Troubleshooting
+
+- **"Something went wrong" on a page:** make sure the server is running and nothing else is using ports 3001 or 5173.
+- **No verification email:** check spam, or press "Resend code". Codes expire after 15 minutes.
+- **"Too many failed attempts":** wait 15 minutes or restart the server.
+- **Location missing on the friends map:** allow location access for the site in your browser, then reload.
+- **Server exits on startup:** check that `server/.env` exists with all five values.
