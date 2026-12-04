@@ -5,7 +5,8 @@ import { notifyFriendRequest } from "./socialNotifications.js";
 const router = Router();
 
 const USERNAME = /^[a-z0-9_]{3,20}$/;
-
+//// [GenAI Use] Prompt: "show me the steps for step 3" [US12 friends backend:
+// friendship lookup, status, friends list, send and accept routes]
 // one row per pair, so check both directions
 export async function findFriendship(me, other) {
    const { data, error } = await supabase
@@ -146,6 +147,13 @@ async function checkOtherPlayer(req, res) {
    }
    return true;
 }
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: The friendships table stores one row per pair, so
+// findFriendship checks both directions and friendStatus turns that row into
+// my point of view. Putting the shared checks in checkOtherPlayer kept every
+// route short. I tested each route in the browser console: sending twice gave
+// 409, a fake username gave 404, and friending myself gave 400. I cleaned up
+// the comments and added braces around the 23505 duplicate check for readability.
 
 // shared by decline and remove, only deletes rows with the given status
 async function deleteFriendship(req, res, status, notFoundMessage) {

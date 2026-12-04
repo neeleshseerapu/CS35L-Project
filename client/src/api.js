@@ -1,122 +1,178 @@
-const TOKEN_KEY = 'token';
+const TOKEN_KEY = "token";
 
-export const API = 'http://localhost:3001';
-export const SPORTS = ['Badminton', 'Basketball', 'Climbing', 'Cornhole', 'Football',
-    'Futsal', 'Kickball', 'Racquetball', 'Running', 'Sand Volleyball', 'Soccer', 'Softball',
-    'Spikeball', 'Squash', 'Swimming', 'Table Tennis', 'Tennis', 'Ultimate Frisbee', 'Volleyball',
-    'Dodgeball', 'Martial Arts', 'Pickleball', 'Rugby', 'Lacrosse'];
-export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+export const API = "http://localhost:3001";
+export const SPORTS = [
+   "Badminton",
+   "Basketball",
+   "Climbing",
+   "Cornhole",
+   "Football",
+   "Futsal",
+   "Kickball",
+   "Racquetball",
+   "Running",
+   "Sand Volleyball",
+   "Soccer",
+   "Softball",
+   "Spikeball",
+   "Squash",
+   "Swimming",
+   "Table Tennis",
+   "Tennis",
+   "Ultimate Frisbee",
+   "Volleyball",
+   "Dodgeball",
+   "Martial Arts",
+   "Pickleball",
+   "Rugby",
+   "Lacrosse",
+];
+export const SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 export const DAY_LABELS = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
+   mon: "Mon",
+   tue: "Tue",
+   wed: "Wed",
+   thu: "Thu",
+   fri: "Fri",
+   sat: "Sat",
+   sun: "Sun",
 };
 // 2-hour slots by start hour
 export const SLOTS = ["08", "10", "12", "14", "16", "18", "20"];
 // [lat, lng] for each map pin
 export const LOCATIONS = {
-    'John Wooden Center': [34.07165, -118.44541],
-    'Student Activities Center': [34.07152, -118.44409],
-    'Pauley Pavilion': [34.07049, -118.44679],
-    'Intramural Field': [34.07228, -118.44690],
-    'Drake Stadium': [34.07210, -118.44853],
-    'Spaulding Field': [34.06938, -118.44686],
-    'Wallis Annenberg Stadium': [34.07267, -118.44548],
-    'Los Angeles Tennis Center': [34.07013, -118.44844],
-    'Sunset Canyon Recreation Center': [34.07477, -118.45231],
-    'Hitch Basketball Courts': [34.07397, -118.45348],
+   "John Wooden Center": [34.07165, -118.44541],
+   "Student Activities Center": [34.07152, -118.44409],
+   "Pauley Pavilion": [34.07049, -118.44679],
+   "Intramural Field": [34.07228, -118.4469],
+   "Drake Stadium": [34.0721, -118.44853],
+   "Spaulding Field": [34.06938, -118.44686],
+   "Wallis Annenberg Stadium": [34.07267, -118.44548],
+   "Los Angeles Tennis Center": [34.07013, -118.44844],
+   "Sunset Canyon Recreation Center": [34.07477, -118.45231],
+   "Hitch Basketball Courts": [34.07397, -118.45348],
 };
 export const LOCATION_SPORTS = {
-    'John Wooden Center': ['Basketball', 'Volleyball', 'Badminton', 'Racquetball', 'Squash', 'Table Tennis', 'Climbing', 'Dodgeball', 'Martial Arts'],
-    'Student Activities Center': ['Basketball', 'Volleyball', 'Futsal', 'Badminton', 'Swimming'],
-    'Pauley Pavilion': ['Basketball', 'Volleyball'],
-    'Intramural Field': ['Soccer', 'Football', 'Softball', 'Ultimate Frisbee', 'Spikeball',
-        'Kickball', 'Cornhole'],
-    'Drake Stadium': ['Running', 'Soccer', 'Football', 'Ultimate Frisbee'],
-    'Spaulding Field': ['Football'],
-    'Wallis Annenberg Stadium': ['Soccer', 'Rugby', 'Lacrosse'],
-    'Los Angeles Tennis Center': ['Tennis'],
-    'Sunset Canyon Recreation Center': ['Tennis', 'Sand Volleyball', 'Swimming', 'Pickleball'],
-    'Hitch Basketball Courts': ['Basketball'],
+   "John Wooden Center": [
+      "Basketball",
+      "Volleyball",
+      "Badminton",
+      "Racquetball",
+      "Squash",
+      "Table Tennis",
+      "Climbing",
+      "Dodgeball",
+      "Martial Arts",
+   ],
+   "Student Activities Center": [
+      "Basketball",
+      "Volleyball",
+      "Futsal",
+      "Badminton",
+      "Swimming",
+   ],
+   "Pauley Pavilion": ["Basketball", "Volleyball"],
+   "Intramural Field": [
+      "Soccer",
+      "Football",
+      "Softball",
+      "Ultimate Frisbee",
+      "Spikeball",
+      "Kickball",
+      "Cornhole",
+   ],
+   "Drake Stadium": ["Running", "Soccer", "Football", "Ultimate Frisbee"],
+   "Spaulding Field": ["Football"],
+   "Wallis Annenberg Stadium": ["Soccer", "Rugby", "Lacrosse"],
+   "Los Angeles Tennis Center": ["Tennis"],
+   "Sunset Canyon Recreation Center": [
+      "Tennis",
+      "Sand Volleyball",
+      "Swimming",
+      "Pickleball",
+   ],
+   "Hitch Basketball Courts": ["Basketball"],
 };
 
 export const locationPath = (name) => `/map/${encodeURIComponent(name)}`;
 
 export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
+   try {
+      return localStorage.getItem(TOKEN_KEY);
+   } catch {
+      return null;
+   }
 }
 
 export function setToken(token) {
-    try {
-        localStorage.setItem(TOKEN_KEY, token);
-    } catch {
-        return;
-    }
+   try {
+      localStorage.setItem(TOKEN_KEY, token);
+   } catch {
+      return;
+   }
 }
 
 export function clearToken() {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    return;
-  }
+   try {
+      localStorage.removeItem(TOKEN_KEY);
+   } catch {
+      return;
+   }
 }
 
 // fetch wrapper: adds the token, parses json, throws on errors
 export async function api(path, { method = "GET", body } = {}) {
-  const headers = {};
-  const token = getToken();
+   const headers = {};
+   const token = getToken();
 
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (body) headers["Content-Type"] = "application/json";
+   if (token) headers.Authorization = `Bearer ${token}`;
+   if (body) headers["Content-Type"] = "application/json";
 
-  let res;
-  try {
-    res = await fetch(`${API}${path}`, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new Error("Could not reach the server. Is it running?");
-  }
+   let res;
+   try {
+      res = await fetch(`${API}${path}`, {
+         method,
+         headers,
+         body: body ? JSON.stringify(body) : undefined,
+      });
+   } catch {
+      throw new Error("Could not reach the server. Is it running?");
+   }
 
-  const data = await res.json().catch(() => null);
+   const data = await res.json().catch(() => null);
 
-  // bad or expired token, log out
-  if (res.status === 401) {
-    clearToken();
-    window.location.assign("/login");
-  }
+   // bad or expired token, log out
+   if (res.status === 401) {
+      clearToken();
+      window.location.assign("/login");
+   }
 
-  // account not verified yet
-  if (res.status === 403 && data?.needsVerification) {
-    window.location.assign('/verify');
-  }
+   // account not verified yet
+   if (res.status === 403 && data?.needsVerification) {
+      window.location.assign("/verify");
+   }
 
-  if (!res.ok) {
-    throw new Error(data?.error || "Something went wrong.");
-  }
+   if (!res.ok) {
+      throw new Error(data?.error || "Something went wrong.");
+   }
 
-  if (data === null) {
-    throw new Error("Could not read the server's reply. Is the API server the one running on port 3001?");
-  }
+   if (data === null) {
+      throw new Error(
+         "Could not read the server's reply. Is the API server the one running on port 3001?",
+      );
+   }
 
-  return data;
+   return data;
 }
 
 // "14" -> "2pm–4pm"
+// [GenAI Use] Prompt:
+// [GenAI Use] LLM Response Start
 export function slotLabel(slot) {
-  const start = Number(slot);
-  const fmt = (h) => `${((h + 11) % 12) + 1}${h < 12 ? "am" : "pm"}`;
-  return `${fmt(start)}–${fmt(start + 2)}`;
+   const start = Number(slot);
+   const fmt = (h) => `${((h + 11) % 12) + 1}${h < 12 ? "am" : "pm"}`;
+   return `${fmt(start)}–${fmt(start + 2)}`;
 }
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection:

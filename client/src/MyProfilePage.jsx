@@ -6,6 +6,10 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import ScheduleSection from "./ScheduleSection";
 import FavoriteLocations from "./FavoriteLocations";
 
+// [GenAI Use] Prompt: "can you update MyProfilePage.js to load data from
+// supabase using profile.js" [load, edit, validate and save my profile and
+// sports]
+// [GenAI Use] LLM Response Start
 export default function MyProfilePage() {
    const [profile, setProfile] = useState(null);
    const [draft, setDraft] = useState(null);
@@ -137,6 +141,16 @@ export default function MyProfilePage() {
          setSaving(false);
       }
    }
+   // [GenAI Use] LLM Response End
+   // [GenAI Use] Reflection: Keeping a separate draft means edits don't touch the
+   // saved profile until I click save, and cancel just throws draft away.
+   // Checking every sport row before calling the API gives clear errors without a
+   // round trip to the server. The id from Date.now() gives new rows a unique key
+   // so React can track them. I later added availability for US7, loading it from
+   // the same /api/profile response. I tested saving with an empty sport row and
+   // a missing skill level, and the right error messages showed up. Although
+   // this poses like as if it's very inflexible to the user, with more time
+   // we could figure out another way to go about this.
 
    if (!profile) {
       return (
