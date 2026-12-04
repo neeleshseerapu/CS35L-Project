@@ -1,3 +1,6 @@
+/* [GenAI Use] Prompt: "can we bunch friends and messaging together for one testing file."
+   [GenAI Use] Prompt: "write the tests"
+   [GenAI Use] LLM Response Start */
 import { test, expect } from '@playwright/test';
 import { createUser, deleteUsers, logIn, supabase } from '../helpers.js';
 
@@ -125,3 +128,5 @@ test('a player can decline a friend request', async ({ browser }) => {
     await alexPage.reload();
     await expect(alexPage.getByRole('button', { name: 'Add friend' })).toBeVisible();
 });
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: The tests check each social feature properly and the flow looks great when run with playwright in a browser */

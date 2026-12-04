@@ -1,3 +1,7 @@
+/* [GenAI Use] Prompt: "can you generate a helper file for playwright that creates test users?"
+   [GenAI Use] Prompt: "how about we just make our test user email verified when he is created?"
+   [GenAI Use] Prompt: "wouldn't we want to check if the pages are deleted correctly in the supabase? can you check?"
+   [GenAI Use] LLM Response Start */
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
@@ -82,3 +86,5 @@ export async function logIn(page, user) {
     await page.getByRole('button', { name: 'Log in' }).click();
     await expect(page).toHaveURL(/\/home$/);
 }
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: The functions here were used in my other tests and they work as expected. */

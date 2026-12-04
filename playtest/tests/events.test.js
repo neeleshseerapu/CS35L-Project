@@ -1,3 +1,6 @@
+/* [GenAI Use] Prompt: "Generate the tests for creating, joining, and leaving an event"
+   [GenAI Use] Prompt: "well it should cancel the event right?"
+   [GenAI Use] LLM Response Start */
 import { test, expect } from '@playwright/test';
 import { createUser, deleteUsers, logIn, supabase } from '../helpers.js';
 
@@ -14,11 +17,17 @@ function tomorrowAt6pm() {
     const pad = (n) => String(n).padStart(2, '0');
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T18:00`;
 }
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection:  Part of the bigger llm output, had to break off because anant code is in between */
 
+// added by anant
 function upcomingEventCard(page, description) {
     return page.locator('main > article.event-card', { hasText: description });
 }
 
+/* [GenAI Use] Prompt: "Generate the tests for creating, joining, and leaving an event"
+   [GenAI Use] Prompt: "well it should cancel the event right?"
+   [GenAI Use] LLM Response Start */
 async function loadEvent(description) {
     const { data } = await supabase
         .from('events')
@@ -49,7 +58,7 @@ test('a player can create an event that another player joins, confirms, leaves, 
     await form.locator('input[name="description"]').fill(description);
     await form.getByRole('button', { name: 'Create Event' }).click();
 
-    const hostCard = upcomingEventCard(hostPage, description);
+    const hostCard = upcomingEventCard(hostPage, description); // changed by anant
     await expect(hostCard).toContainText('Hosted by you');
     await expect(hostCard).toContainText('1 / 4 players');
 
@@ -58,7 +67,7 @@ test('a player can create an event that another player joins, confirms, leaves, 
     await logIn(guestPage, guest);
     await guestPage.getByRole('link', { name: 'Events' }).click();
 
-    const guestCard = upcomingEventCard(guestPage, description);
+    const guestCard = upcomingEventCard(guestPage, description); // changed by anant
     await guestCard.getByRole('button', { name: /^Join \(/ }).click();
     await expect(guestCard).toContainText('2 / 4 players');
 
@@ -107,3 +116,5 @@ test('a player can create an event that another player joins, confirms, leaves, 
     expect(saved.is_cancelled).toBe(true);
     expect(saved.event_participants.map((p) => p.username)).toEqual([host.username]);
 });
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: The tests check the events correctly and passes, including the cancel check which I asked to add */

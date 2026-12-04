@@ -1,3 +1,5 @@
+/* [GenAI Use] Prompt: "ok let's build the playwright testing step by step"
+   [GenAI Use] LLM Response Start */
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
@@ -22,3 +24,5 @@ export default defineConfig({
         },
     ],
 });
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: Generated the boilerplate Playwright configuration telling it how to run tests */
