@@ -45,7 +45,7 @@ export default function Messages() {
 
             {conversations && conversations.length === 0 && (
                 <p className="empty">
-                    No conversations yet. <Link to="/players">Find a player to message.</Link>
+                    No conversations yet. <Link to="/friends">Message one of your friends.</Link>
                 </p>
             )}
 

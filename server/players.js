@@ -157,6 +157,46 @@ router.get("/", async (req, res) => {
   });
 });
 
+// players the caller passed on in the swipe deck
+router.get("/me/passes", async (req, res) => {
+  const { data, error } = await supabase
+    .from("player_passes")
+    .select("passed")
+    .eq("username", req.username);
+
+  if (error) {
+    return res
+      .status(500)
+      .json({ error: "Could not load the players you passed." });
+  }
+
+  res.json(data.map((row) => row.passed));
+});
+
+router.post("/:username/pass", async (req, res) => {
+  const passed = req.params.username;
+
+  if (passed === req.username) {
+    return res.status(400).json({ error: "You cannot pass on yourself." });
+  }
+
+  const { error } = await supabase
+    .from("player_passes")
+    .upsert(
+      { username: req.username, passed },
+      { onConflict: "username,passed", ignoreDuplicates: true },
+    );
+
+  if (error?.code === "23503") {
+    return res.status(404).json({ error: "Player not found." });
+  }
+  if (error) {
+    return res.status(500).json({ error: "Could not save your pass." });
+  }
+
+  res.status(201).json({ passed });
+});
+
 router.get("/:username", async (req, res) => {
   const { data: profile, error } = await supabase
     .from("profiles")

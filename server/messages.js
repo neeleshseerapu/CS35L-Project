@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import supabase from './db.js';
 import { notifyMessage } from './socialNotifications.js';
+import { findFriendship, friendStatus } from './friends.js';
 
 const router = Router();
 
@@ -31,6 +32,10 @@ async function hasUnreadFrom(sender, recipient) {
         .is('read_at', null);
 
     return !error && count > 0;
+}
+
+async function areFriends(me, other) {
+    return friendStatus(await findFriendship(me, other), me) === 'friends';
 }
 
 const newestFirst = (a, b) =>
@@ -144,6 +149,7 @@ router.get('/:username', async (req, res) => {
 
         res.json({
             player: other,
+            canMessage: await areFriends(req.username, other.username),
             messages: data.reverse().map((row) => serialize(row, req.username)),
         });
     } catch {
@@ -164,6 +170,10 @@ router.post('/:username', async (req, res) => {
     try {
         const other = await findOtherPlayer(req, res);
         if (!other) return;
+
+        if (!(await areFriends(req.username, other.username))) {
+            return res.status(403).json({ error: 'You can only message your friends.' });
+        }
 
         const alreadyWaiting = await hasUnreadFrom(req.username, other.username);
 

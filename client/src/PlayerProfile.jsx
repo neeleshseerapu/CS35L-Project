@@ -76,7 +76,7 @@ export default function PlayerProfile() {
             </p>
           )}
 
-          {!player.isMe && (
+          {player.friendStatus === "friends" && (
             <p className="profile-actions">
               <Link
                 className="btn"

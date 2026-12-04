@@ -46,11 +46,12 @@ export default function FindPlayers() {
     Promise.all([
       api(`/api/players?${toQuery(filters)}`),
       api("/api/friends").catch(() => NO_CONNECTIONS),
+      api("/api/players/me/passes").catch(() => []),
     ])
-      .then(([result, connections]) => {
+      .then(([result, connections, passes]) => {
         if (cancelled) return;
         loadCount.current += 1;
-        setLoaded({ id: loadCount.current, result, connections });
+        setLoaded({ id: loadCount.current, result, connections, passes });
         setError("");
       })
       .catch((err) => {
@@ -78,15 +79,18 @@ export default function FindPlayers() {
   const result = loaded ? loaded.result : null;
   const players = result ? result.players : [];
 
-  // swipe deck skips people you are already friends with or requested
+  // swipe deck skips people you already passed, requested or are friends with
   let candidates = players;
   let incoming = new Set();
   if (loaded) {
-    const connected = usernames([
-      ...loaded.connections.friends,
-      ...loaded.connections.outgoing,
+    const swiped = new Set([
+      ...loaded.passes,
+      ...usernames([
+        ...loaded.connections.friends,
+        ...loaded.connections.outgoing,
+      ]),
     ]);
-    candidates = players.filter((player) => !connected.has(player.username));
+    candidates = players.filter((player) => !swiped.has(player.username));
     incoming = usernames(loaded.connections.incoming);
   }
 
@@ -192,7 +196,7 @@ export default function FindPlayers() {
             view === "swipe" &&
             candidates.length === 0 && (
               <p className="empty">
-                You are already connected with everyone here.{" "}
+                There is no one new to swipe on here.{" "}
                 <button
                   type="button"
                   className="link-button"

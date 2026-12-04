@@ -80,7 +80,7 @@ function Outcome({ outcome, onContinue }) {
             )}
 
             <div className="deck-outcome-actions">
-                {kind !== 'failed' && (
+                {kind === 'friends' && (
                     <Link className="btn" to={`/messages/${encodeURIComponent(player.username)}`}>
                         Message {firstName(player)}
                     </Link>
@@ -95,29 +95,29 @@ function Outcome({ outcome, onContinue }) {
 
 // swipe deck: right adds a friend, left passes
 export default function PlayerDeck({ players, incoming }) {
-    const [queue, setQueue] = useState(players);
     const [index, setIndex] = useState(0);
-    const [added, setAdded] = useState(() => new Set());
     const [drag, setDrag] = useState(null);
     const [leaving, setLeaving] = useState(null);
     const [outcome, setOutcome] = useState(null);
+    const [passError, setPassError] = useState('');
     const dragStart = useRef(null);
 
-    const player = queue[index];
-    const next = queue[index + 1];
+    const player = players[index];
+    const next = players[index + 1];
     const busy = leaving !== null;
-    const notAdded = players.filter((candidate) => !added.has(candidate.username));
 
-    // go through everyone you passed again
-    function startOver() {
-        setQueue(notAdded);
-        setIndex(0);
-    }
-
+    // saved on the server, so a passed player never comes back to the deck
     async function pass() {
         if (busy) return;
         setLeaving('pass');
-        await wait(EXIT_MS);
+
+        const saved = api(`/api/players/${encodeURIComponent(player.username)}/pass`, { method: 'POST' })
+            .then(() => '')
+            .catch((err) => err.message);
+
+        const [problem] = await Promise.all([saved, wait(EXIT_MS)]);
+
+        setPassError(problem);
         setIndex((current) => current + 1);
         setDrag(null);
         setLeaving(null);
@@ -136,9 +136,6 @@ export default function PlayerDeck({ players, incoming }) {
 
         const [result] = await Promise.all([request, wait(EXIT_MS)]);
 
-        if (result.kind !== 'failed') {
-            setAdded((current) => new Set(current).add(player.username));
-        }
         setOutcome(result);
         setIndex((current) => current + 1);
         setDrag(null);
@@ -188,18 +185,11 @@ export default function PlayerDeck({ players, incoming }) {
             <div className="deck">
                 <section className="deck-card deck-outcome">
                     <h2>That is everyone for now</h2>
-                    {notAdded.length > 0 ? (
-                        <>
-                            <p>Try another sport or skill level, or go through the players you passed again.</p>
-                            <div className="deck-outcome-actions">
-                                <button type="button" className="btn" onClick={startOver}>
-                                    Start over
-                                </button>
-                            </div>
-                        </>
-                    ) : (
-                        <p>You have added everyone here. Try another sport or skill level.</p>
-                    )}
+                    <p>
+                        Try another sport or skill level. Players you passed stay out of the deck, but you can
+                        still find them in the list view.
+                    </p>
+                    {passError && <p className="error">{passError}</p>}
                 </section>
             </div>
         );
@@ -222,7 +212,7 @@ export default function PlayerDeck({ players, incoming }) {
     return (
         <div className="deck">
             <p className="deck-count">
-                Player {index + 1} of {queue.length}
+                Player {index + 1} of {players.length}
             </p>
 
             <div className="deck-stack">
@@ -261,6 +251,8 @@ export default function PlayerDeck({ players, incoming }) {
                     {askedYou ? 'Accept friend request' : 'Add friend'}
                 </button>
             </div>
+
+            {passError && <p className="error">{passError}</p>}
 
             <p className="hint deck-hint">Drag the card left to pass or right to add a friend.</p>
         </div>

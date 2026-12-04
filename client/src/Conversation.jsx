@@ -87,7 +87,9 @@ export default function Conversation() {
 
                     <div className="thread" ref={listRef}>
                         {thread.messages.length === 0 ? (
-                            <p className="empty">No messages yet. Say hello to {thread.player.name}.</p>
+                            <p className="empty">
+                                No messages yet.{thread.canMessage && ` Say hello to ${thread.player.name}.`}
+                            </p>
                         ) : (
                             thread.messages.map((message) => (
                                 <div
@@ -101,19 +103,26 @@ export default function Conversation() {
                         )}
                     </div>
 
-                    <form className="message-form" onSubmit={handleSubmit}>
-                        <input
-                            type="text"
-                            aria-label="Message"
-                            placeholder={`Message ${thread.player.name}`}
-                            value={draft}
-                            maxLength={MAX_LENGTH}
-                            onChange={(e) => setDraft(e.target.value)}
-                        />
-                        <button type="submit" className="btn" disabled={sending || !draft.trim()}>
-                            Send
-                        </button>
-                    </form>
+                    {thread.canMessage ? (
+                        <form className="message-form" onSubmit={handleSubmit}>
+                            <input
+                                type="text"
+                                aria-label="Message"
+                                placeholder={`Message ${thread.player.name}`}
+                                value={draft}
+                                maxLength={MAX_LENGTH}
+                                onChange={(e) => setDraft(e.target.value)}
+                            />
+                            <button type="submit" className="btn" disabled={sending || !draft.trim()}>
+                                Send
+                            </button>
+                        </form>
+                    ) : (
+                        <p className="empty">
+                            You can only message friends. Add {thread.player.name} as a friend from their profile
+                            to send a message.
+                        </p>
+                    )}
 
                     {sendError && <p className="error">{sendError}</p>}
                 </>
