@@ -1,6 +1,10 @@
+
 const MAX_TRACKED_KEYS = 10000;
 
+// blocks a key (like a username) after too many attempts in a time window
+
 export function createAttemptLimiter({ maxAttempts, windowMs }) {
+    // key -> times of its recent attempts
     const attempts = new Map();
 
     function recentAttempts(key) {

@@ -17,6 +17,7 @@ export function toList(keySet) {
 
 const SLOTS_SHOWN = 3;
 
+// short summary like "Mon 6pm–8pm, Wed 8am–10am +2 more"
 export function describeSlots(slots) {
   const shown = slots
     .slice(0, SLOTS_SHOWN)

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
+// allowed values, also listed in client/src/api.js so change both together
 export const SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Volleyball', 'Football'];
 export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 export const LOCATIONS = [
@@ -15,6 +16,7 @@ export const LOCATIONS = [
     'Hitch Basketball Courts'
 ];
 
+// the one database connection every router shares
 export default createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SECRET_KEY,

@@ -1,3 +1,4 @@
+// read-only view of my profile, the edit form replaces it while editing
 export default function MyProfileView({ profile, onEdit }) {
   return (
     <div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+// shown for any url that matches no route
 export default function NotFound() {
     return (
         <main className="page">

@@ -11,6 +11,7 @@ async function displayName(username) {
     return data?.name ?? username;
 }
 
+// never throws, so a failed notification cannot fail the message or request
 async function announce(sender, recipient, type, action) {
     try {
         await notify([recipient], { type, body: `${await displayName(sender)} ${action}` });

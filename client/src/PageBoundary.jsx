@@ -1,5 +1,6 @@
 import { Component } from 'react';
 
+// catches a crash inside a page so the rest of the app keeps working
 export default class PageBoundary extends Component {
     state = { failed: false };
 
@@ -11,6 +12,7 @@ export default class PageBoundary extends Component {
         console.error('A page failed to render:', error);
     }
 
+    // try again once the user goes to a different page
     componentDidUpdate(previous) {
         if (this.state.failed && previous.resetKey !== this.props.resetKey) {
             this.setState({ failed: false });

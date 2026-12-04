@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { describeSlots } from './availability.js';
 
+// list view of find players, each card opens that player's profile
 export default function PlayerList({ players }) {
     return (
         <ul className="card-list">

@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import './Auth.css';
 
+// shared frame around the login, signup and verify pages
 export default function AuthLayout() {
     return (
         <div className="auth">
