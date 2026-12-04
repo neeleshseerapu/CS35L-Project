@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
 // allowed values, also listed in client/src/api.js so change both together
-export const SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Volleyball', 'Football'];
+export const SPORTS = ['Badminton', 'Basketball', 'Climbing', 'Cornhole', 'Football',
+    'Futsal', 'Kickball', 'Racquetball', 'Running', 'Sand Volleyball', 'Soccer', 'Softball',
+    'Spikeball', 'Squash', 'Swimming', 'Table Tennis', 'Tennis', 'Ultimate Frisbee', 'Volleyball',
+    'Dodgeball', 'Martial Arts', 'Pickleball', 'Rugby', 'Lacrosse'];
 export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 export const LOCATIONS = [
     'John Wooden Center',

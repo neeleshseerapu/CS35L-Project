@@ -1,7 +1,10 @@
 const TOKEN_KEY = 'token';
 
 export const API = 'http://localhost:3001';
-export const SPORTS = ['Basketball', 'Soccer', 'Tennis', 'Volleyball', 'Football'];
+export const SPORTS = ['Badminton', 'Basketball', 'Climbing', 'Cornhole', 'Football',
+    'Futsal', 'Kickball', 'Racquetball', 'Running', 'Sand Volleyball', 'Soccer', 'Softball',
+    'Spikeball', 'Squash', 'Swimming', 'Table Tennis', 'Tennis', 'Ultimate Frisbee', 'Volleyball',
+    'Dodgeball', 'Martial Arts', 'Pickleball', 'Rugby', 'Lacrosse'];
 export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 export const DAY_LABELS = {
@@ -29,15 +32,16 @@ export const LOCATIONS = {
     'Hitch Basketball Courts': [34.07397, -118.45348],
 };
 export const LOCATION_SPORTS = {
-    'John Wooden Center': ['Basketball', 'Volleyball'],
-    'Student Activities Center': ['Basketball', 'Volleyball'],
+    'John Wooden Center': ['Basketball', 'Volleyball', 'Badminton', 'Racquetball', 'Squash', 'Table Tennis', 'Climbing', 'Dodgeball', 'Martial Arts'],
+    'Student Activities Center': ['Basketball', 'Volleyball', 'Futsal', 'Badminton', 'Swimming'],
     'Pauley Pavilion': ['Basketball', 'Volleyball'],
-    'Intramural Field': ['Soccer', 'Football'],
-    'Drake Stadium': ['Soccer', 'Football'],
+    'Intramural Field': ['Soccer', 'Football', 'Softball', 'Ultimate Frisbee', 'Spikeball',
+        'Kickball', 'Cornhole'],
+    'Drake Stadium': ['Running', 'Soccer', 'Football', 'Ultimate Frisbee'],
     'Spaulding Field': ['Football'],
-    'Wallis Annenberg Stadium': ['Soccer'],
+    'Wallis Annenberg Stadium': ['Soccer', 'Rugby', 'Lacrosse'],
     'Los Angeles Tennis Center': ['Tennis'],
-    'Sunset Canyon Recreation Center': ['Tennis', 'Volleyball'],
+    'Sunset Canyon Recreation Center': ['Tennis', 'Sand Volleyball', 'Swimming', 'Pickleball'],
     'Hitch Basketball Courts': ['Basketball'],
 };
 
