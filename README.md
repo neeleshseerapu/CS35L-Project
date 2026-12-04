@@ -80,3 +80,9 @@ To stop either one, press `Ctrl + C` in its terminal.
 - **"Too many failed attempts":** wait 15 minutes or restart the server.
 - **Location missing on the friends map:** allow location access for the site in your browser, then reload.
 - **Server exits on startup:** check that `server/.env` exists with all five values.
+
+## Database Class Diagram (Built in SE Book UML Editor)
+![Database Class Diagram](client/src/assets/database-class-diagram.svg)
+
+## Bruin Verification Sequence Diagram (Built in SE Book UML Editor)
+![Bruin Verification Sequence Diagram](client/src/assets/verification-sequence-diagram.svg)

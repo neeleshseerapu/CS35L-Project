@@ -269,16 +269,22 @@ main h2:has(> button)::before {
   font-weight: 700;
 }
 
+
 .notice {
   width: calc(100% - 40px);
   max-width: 780px;
   margin: 20px auto 0;
   padding: 12px 16px;
-  border: 2px solid var(--gold);
   border-radius: var(--radius);
-  background: var(--gold-soft);
-  color: var(--text-h);
   font-weight: 700;
+/* [GenAI Use] Prompt: can you make the warning notice bigger and bright red?"
+   [GenAI Use] LLM Response Start */
+  border: 2px solid #b00000;
+  background: #e60000;
+  color: #ffffff;
+  font-size: 20px;
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: The warning notice now draws the user's attention to complete their profile! */
 }
 
 .profile-page .notice {
