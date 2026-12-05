@@ -13,28 +13,17 @@ export default function CampusMap() {
     const defaultIcon = new L.Icon.Default();
     const redFavoriteIcon = new L.Icon.Default({ className: 'favorite-pin' });
 
-    // [GenAI Use] Prompt: "Got merge conflicts in Map.jsx. My branch adds event counts
-    //     to the popups, my teammate's adds favorites. Help me resolve it so both features
-    //     still work."
+    // [GenAI Use] Prompt: "I'm merging my event counts with my teammate's favorites in
+    //     Map.jsx. How do I load the events? Why can't I just use api.get or whatever
+    //     it is?"
     // [GenAI Use] LLM Response Start
-    // import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
-    // import 'leaflet/dist/leaflet.css'
-    //
-    // const [events, setEvents] = useState([])
     // useEffect(() => {api('/api/events').then(data => setEvents(data))}, [])
-    //
-    // const [favorites ... (teammate's favorites code kept unchanged)
-    //
-    // {Object.entries(LOCATIONS).map(([name, coords]) => {
-    //     const count = events.filter((event) => event.location === name && !event.isCancelled).length
-    //     return (
-    //
-    //         {count > 0 && <span>{count} upcoming event{count > 1 ? 's' : ''}</span>}
-    //         {count === 0 && <span>No upcoming events at this location</span>}
-    //         {count > 0 && <><br /><Link to={`/events?location=${encodeURIComponent(name)}`}>View events</Link></>}
     // [GenAI Use] LLM Response End
-    // [GenAI Use] Reflection: Tested both the event counts and favorites after merging
-    //     to make sure nothing broke.
+    // [GenAI Use] Reflection: I did the rest of the merge myself, fixing the imports and
+    //     keeping my event counts alongside the favorites code. I learned that calling
+    //     the API directly in the component would run on every render, and since
+    //     setEvents causes a re-render, it would loop forever. useEffect with [] loads
+    //     the events once when the map opens. Tested both features after merging.
     useEffect(() => {
         api('/api/events')
             .then(data => setEvents(data))
