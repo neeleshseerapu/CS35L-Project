@@ -6,7 +6,7 @@ const router = Router();
 
 const USERNAME = /^[a-z0-9_]{3,20}$/;
 // [GenAI Use] Prompt: "show me the steps for step 3" [US12 friends backend:
-// friendship lookup, status, friends list, send and accept routes]
+// friendship lookup, friends list, send and accept routes]
 // one row per pair, so check both directions
 export async function findFriendship(me, other) {
    const { data, error } = await supabase
@@ -19,13 +19,16 @@ export async function findFriendship(me, other) {
    if (error) throw error;
    return data;
 }
-
+// I added this myself because the way the friend request
+// is created
+// not a part of genAI
 // status from my side of the friendship
 export function friendStatus(row, me) {
    if (!row) return "none";
    if (row.status === "accepted") return "friends";
    return row.requester === me ? "request_sent" : "request_received";
 }
+// not a part of genAI
 
 // sort my friendships into friends, incoming and outgoing
 router.get("/", async (req, res) => {
