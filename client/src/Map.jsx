@@ -85,16 +85,15 @@ export default function CampusMap() {
             [GenAI Use] LLM Response End */}
             {/* [GenAI Use] Reflection: The rest of the map setup was mine. We later moved
                 the center slightly and switched the link to our /map/:name pages. */}
-            {/* [GenAI Use] Prompt: "I copied the map and legend over from my partner's
-                section but the legend won't sit next to the map. Help me integrate it
-                properly." */}
+            {/* [GenAI Use] Prompt: "I copied the legend over from my partner's section
+                but it won't sit next to my map. Help me integrate it properly." */}
             {/* [GenAI Use] LLM Response Start
             <div className="map-layout">
-                ...map and legend (from my partner's section)...
+                ...my map and the legend (from my partner's section)...
             </div>
             [GenAI Use] LLM Response End */}
-            {/* [GenAI Use] Reflection: Only the wrapper div was added. The map and legend
-                code itself came from my partner's section. */}
+            {/* [GenAI Use] Reflection: Only the wrapper div was added. The map was mine,
+                and the legend code came from my partner's section. */}
             <div className="map-layout">
                 <MapContainer
                     center={[34.0722, -118.4470]}
